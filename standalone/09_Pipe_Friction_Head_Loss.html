@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pipe Friction and Head Loss (Experiment 09)</title>
+<style>
+:root{--bg:#eef2f6;--pn:#fff;--tx:#14202e;--mu:#586879;--bd:#cbd5e0;--ac:#0b6bcb;--bad:#c62828;--ok:#0a8a4a;--wn:#b26a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141b;--pn:#16202b;--tx:#e6edf5;--mu:#8fa1b3;--bd:#27384a;--ac:#4aa3ff;--bad:#ff7b7b;--ok:#3ecf8e;--wn:#ffb74d}}
+:root[data-theme="dark"]{--bg:#0e141b;--pn:#16202b;--tx:#e6edf5;--mu:#8fa1b3;--bd:#27384a;--ac:#4aa3ff;--bad:#ff7b7b;--ok:#3ecf8e;--wn:#ffb74d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+header{padding:10px 16px;background:var(--pn);border-bottom:1px solid var(--bd)}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:0 0 8px}h3{font-size:13px;margin:12px 0 4px}
+.sub{color:var(--mu);font-size:12px;margin-top:4px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:12px;padding:12px}
+@media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+.pn{background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px;min-width:0}
+.grid .pn:last-child{margin-bottom:0}
+.wide{padding:0 12px 12px}
+#vw{position:relative;height:min(68vh,620px);min-height:400px;border-radius:10px;overflow:hidden;border:1px solid var(--bd);margin-bottom:12px}
+#c3{width:100%;height:100%;display:block}
+@media(max-width:700px){#vw{height:min(56vh,480px)!important;min-height:340px!important}}
+#views{position:absolute;top:8px;left:8px;display:flex;gap:4px;flex-wrap:wrap;max-width:78%}
+#hud{position:absolute;right:8px;bottom:8px;background:rgba(20,32,46,.86);color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-variant-numeric:tabular-nums;min-width:170px}
+#hud div{display:flex;justify-content:space-between;gap:12px}#hud b{font-size:13px}
+button,select,input{font:inherit;color:var(--tx)}
+button{background:var(--pn);border:1px solid var(--bd);border-radius:6px;padding:5px 9px;cursor:pointer}
+button:hover{border-color:var(--ac)}button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:disabled{opacity:.45;cursor:default}
+#views button{background:rgba(20,32,46,.82);color:#fff;border-color:transparent;font-size:12px}
+.row{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.row label.l{flex:1 1 100%;font-size:12px;color:var(--mu);display:flex;justify-content:space-between;align-items:center;gap:6px}
+input[type=range]{width:100%}
+select,input[type=number]{background:var(--pn);border:1px solid var(--bd);border-radius:6px;padding:4px 6px;width:100%}
+.chk{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}.chk label{display:flex;gap:4px;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border-bottom:1px solid var(--bd);padding:4px 6px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--mu);font-weight:600}
+.sc{overflow-x:auto}.dash td:last-child{font-weight:600}
+tr.sel td{background:rgba(11,107,203,.12)}tbody.pick tr{cursor:pointer}.seg{display:flex;gap:6px}.seg button{flex:1;padding:8px 6px}.seg button.on{font-weight:600}.mode{border-left:3px solid var(--ac);padding-left:10px}
+td input{width:74px;padding:2px 4px}td input.ed{border-color:var(--wn)}
+.chw{position:relative;height:340px}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--bd);border-radius:20px;padding:1px 8px;color:var(--mu);margin-right:4px}
+.chip{display:inline-block;font-size:11px;border-radius:20px;padding:0 7px;border:1px solid var(--bd);color:var(--mu);margin-left:4px;white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--bad);border-color:var(--bad)}.chip.asm{color:var(--wn);border-color:var(--wn)}.chip.rep{color:var(--ac);border-color:var(--ac)}
+#msg{font-size:12.5px;margin-top:6px;min-height:18px;color:var(--wn)}
+.note{background:rgba(255,170,0,.12);border:1px solid rgba(255,170,0,.5);border-radius:8px;padding:6px 10px;font-size:12.5px;margin:6px 0}
+.bad{background:rgba(198,40,40,.1);border:1px solid rgba(198,40,40,.5);border-radius:8px;padding:6px 10px;font-size:12.5px;margin:6px 0}
+.okbox{background:rgba(10,138,74,.1);border:1px solid rgba(10,138,74,.45);border-radius:8px;padding:6px 10px;font-size:12.5px;margin:6px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px}
+.kv div{border:1px solid var(--bd);border-radius:8px;padding:6px 8px}.kv span{display:block;font-size:11px;color:var(--mu)}.kv b{font-size:13px;font-variant-numeric:tabular-nums}
+#doc p,#doc li{max-width:95ch}.eq{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:rgba(128,140,155,.12);border-radius:6px;padding:4px 8px;display:block;margin:4px 0;overflow-x:auto}
+details{border-top:1px solid var(--bd);padding:6px 0}summary{cursor:pointer;font-weight:600}
+.wr td,.wr th{white-space:normal}.wr td:not(:first-child){text-align:left}.wr input[type=number]{width:96px}
+#hnote{position:absolute;left:8px;bottom:8px;background:rgba(20,32,46,.78);color:#dfe8f1;border-radius:6px;padding:3px 8px;font-size:11px}
+#hnote{position:absolute;left:8px;bottom:8px;background:rgba(20,32,46,.78);color:#dfe8f1;border-radius:6px;padding:3px 8px;font-size:11px}
+</style></head><body>
+<header><h1>Pipe Friction — Head Loss in a Straight Pipe (Darcy-Weisbach)</h1>
+<div class="sub"><span class="tag">Experiment 09</span><span class="tag">Fluid Mechanics Laboratory</span><span class="tag">h<sub>f</sub> = f ( L / D ) ( v² / 2g )</span><span class="tag">Darcy friction factor f (= 4 × Fanning)</span><span class="tag">laminar f = 64 / Re</span><span class="tag" id="runtag">Run time 0.00 s</span></div></header>
+
+<div class="grid"><div>
+<div id="vw"><canvas id="c3"></canvas>
+<div id="views"><button data-v="ov">Overview</button><button data-v="pipe">Test pipe</button><button data-v="mano">Manometer</button><button data-v="tank">Supply tank</button><button data-v="outlet">Valve and collection</button><button data-v="bench">Bench and pump</button><button data-v="top">Plan view</button></div>
+<div id="hud"><div><span>Flow rate Q</span><b id="hQ"></b></div><div><span>Velocity v</span><b id="hV"></b></div><div><span>Reynolds number</span><b id="hRe"></b></div><div><span>Friction factor f</span><b id="hF"></b></div><div><span>Head loss h<sub>f</sub></span><b id="hH"></b></div></div>
+<div id="hnote">Pipe radius drawn enlarged; lengths are to scale</div></div>
+<div class="pn"><h2>Flow condition</h2><div id="last" class="sub"></div></div>
+</div><div>
+<div class="pn mode"><h2>Flow</h2>
+<div class="row"><button id="bpump" class="on">Pump: running</button><button id="bpause">Pause</button><button id="breset">Reset experiment</button></div>
+<div class="row"><label class="l"><span>Flow rate set by the flow control valve</span><b id="qv"></b></label><input id="qsl" type="range" min="0" max="10" step="0.01"></div>
+<div class="row"><label class="l"><span>Flow rate Q (mL/s)</span></label><input id="iQ" type="number" min="0" max="500" step="0.01"><label class="l"><span>Target Reynolds number</span></label><input id="iRe" type="number" min="0" max="20000" step="10"></div>
+<div class="row"><label class="l"><span>Flow regime to demonstrate (limited by the supply head)</span></label><div class="seg"><button id="bLam">Laminar</button><button id="bTra">Transitional</button><button id="bTur">Turbulent</button></div></div>
+<div class="row"><label class="l"><span>Report runs (V and t of the report; D = 3 mm, L = 0.5 m)</span></label><div class="row" id="trb" style="margin:0"></div></div>
+<div class="sub" id="qnote"></div></div>
+<div class="pn mode"><h2>Test pipe</h2>
+<div class="row"><label class="l"><span>Pipe diameter D (mm)</span></label><input id="iD" type="number" min="2" max="12" step="0.1"><label class="l"><span>Total length of the pipe (m)</span></label><input id="iLp" type="number" min="0.4" max="1" step="0.01"></div>
+<div class="row"><label class="l"><span>Position of tap 1 from the inlet (m)</span></label><input id="ix1" type="number" min="0" max="1" step="0.005"><label class="l"><span>Position of tap 2 from the inlet (m)</span></label><input id="ix2" type="number" min="0" max="1" step="0.005"></div>
+<div class="sub" id="lnote"></div>
+<div class="row"><label class="l"><span>Wall roughness ε (mm)</span></label><input id="ieps" type="number" min="0" max="3" step="0.0005"><label class="l"><span>Friction factor method for turbulent flow</span></label><select id="imeth"><option value="colebrook">Colebrook-White (iterative)</option><option value="haaland">Haaland (explicit)</option></select></div></div>
+<div class="pn mode"><h2>Water</h2>
+<div class="row"><label class="l"><span>Water temperature (thermometer)</span><b id="tv"></b></label><input id="tsl" type="range" min="0" max="60" step="0.5"></div>
+<div class="row"><label class="l"><span>Dynamic viscosity μ (mPa·s)</span></label><input id="imu" type="number" min="0.2" max="5" step="0.001"><button id="bmuT">Use the value for the temperature</button></div>
+<div class="sub" id="wnote"></div></div>
+<div class="pn mode"><h2>Manometer</h2>
+<div class="row"><label class="l"><span>Mean level of the two columns (air valve and hand pump)</span><b id="mv"></b></label><input id="msl" type="range" min="0.1" max="0.4" step="0.005"></div>
+<div class="sub" id="mnote"></div></div>
+<div class="pn mode"><h2>Flow measurement</h2>
+<div class="row"><label class="l"><span>Collection ends</span></label><select id="cmode"><option value="time">After a set time</option><option value="vol">At a set volume</option><option value="manual">When I stop it</option></select></div>
+<div class="row"><label class="l"><span>Time t (s)</span></label><input id="ctime" type="number" min="1" max="300" step="0.5" value="20"><label class="l"><span>Volume (mL)</span></label><input id="cvol" type="number" min="10" max="1000" step="10" value="100"></div>
+<div class="row"><button id="bcol">Start collection</button><button id="bcrec">Record reading</button><button id="bcemp">Empty cylinder</button></div>
+<div class="kv" id="swk"></div></div>
+<div class="pn"><h2>Display</h2>
+<div class="chk"><label><input type="checkbox" id="chkLab" checked>Labels</label><label><input type="checkbox" id="chkVX" checked>Pipe radius enlarged</label><label><input type="checkbox" id="chkFl" checked>Water circulation</label><label><input type="checkbox" id="chkHG" checked>Pressure head line</label></div>
+<div class="row"><label class="l"><span>Data set shown in tables and graphs</span></label><select id="dsSel"><option value="orig">Original report data (locked)</option><option value="work">Student experimental data (editable)</option><option value="sess">Live virtual experiment data</option></select></div>
+<div class="row"><button id="bload">Set bench to selected row</button></div></div>
+<div class="pn"><h2>Live dashboard</h2><div class="sc"><table class="dash"><tbody id="dash"></tbody></table></div><div id="msg"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn"><h2>Graphs</h2><div class="row"><div class="row" id="tabs" style="margin:0"></div><label style="font-size:12px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="chkLog">Logarithmic axes (graphs 1 and 2)</label></div><div class="chw"><canvas id="ch"></canvas></div><div class="sc" id="cmpTxt"></div></div></div>
+
+<div class="wide"><div class="pn"><h2>Observations</h2>
+<div class="sub" id="dsName"></div>
+<h3>Readings and flow measurement</h3>
+<div class="sc"><table><thead id="thA"></thead><tbody id="tbA" class="pick"></tbody></table></div><div class="row" id="toolA"></div>
+<h3>Reynolds number, friction factor and head loss</h3>
+<div class="sc"><table><thead id="thB"></thead><tbody id="tbB" class="pick"></tbody></table></div>
+<div class="kv" id="stats"></div>
+<div id="valid"></div></div></div>
+
+<div class="wide"><div class="two">
+<div class="pn wr"><h2>Parameters</h2><div class="sc"><table><tbody id="par"></tbody></table></div><div id="pmsg" style="font-size:12px;color:var(--bad)"></div></div>
+<div class="pn wr"><h2>Sample calculations (original readings)</h2><div id="samp"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn wr"><h2>Properties of water</h2><div class="sub">Density and dynamic viscosity of liquid water at atmospheric pressure (tabulated values, interpolated between the points).</div><div class="sc"><table><thead id="wth"></thead><tbody id="wtb"></tbody></table></div></div></div>
+
+<div class="wide"><div class="pn" id="doc"><h2>Technical report</h2>
+<details open><summary>Title and objective</summary><p>Experiment 09: to investigate the head loss caused by friction in the flow of water through a straight pipe, to determine the friction factor from the measured head loss, and to compare the measurements with the theoretical friction factor for laminar and turbulent flow.</p></details>
+<details><summary>Apparatus and specifications</summary><ul>
+<li>F1-18 pipe friction apparatus on a hydraulic bench: a water supply tank with an overflow, a straight test pipe with two pressure tappings, a differential manometer (two water columns joined above by a common air space with an air valve and a hand pump), a flow control valve, a measuring cylinder, a stopwatch and a thermometer.</li>
+<li>Specifications of the report: test pipe diameter D = 0.003 m, length between the pressure tappings L = 0.5 m, g = 9.81 m/s².</li>
+<li>The water temperature is not recorded in the report. The reported Reynolds numbers correspond to ν = 1.002×10⁻⁶ m²/s (about 20 °C). The total length of the pipe, the positions of the taps, the roughness, the supply head, the tank and the manometer resolution of the virtual bench are assumed values and are listed in the parameter table.</li></ul></details>
+<details><summary>Theory and governing equations</summary>
+<p><b>Flow rate, area and velocity.</b></p><span class="eq">Q = V / t          A = π D² / 4          v = Q / A</span>
+<p><b>Darcy-Weisbach equation.</b> The head lost by friction over the length L between the taps is</p><span class="eq">h<sub>f</sub> = f ( L / D ) ( v² / 2g )          f = 2 g D h<sub>f</sub> / ( L v² )</span>
+<p><b>Friction factor convention.</b> The factor f used here is the Darcy (Moody) friction factor, which is four times the Fanning friction factor (f = 4 C<sub>f</sub>). The experimental value is calculated from the measured head loss; the theoretical value is calculated from the Reynolds number.</p>
+<p><b>Reynolds number.</b> Re = ρ v D / μ = v D / ν = 4 Q / ( π D ν ). Guideline limits: laminar for Re &lt; 2300, transitional from 2300 to 4000, turbulent above 4000.</p>
+<p><b>Laminar flow.</b> For fully developed laminar flow the friction factor and the head loss follow from the Hagen-Poiseuille law and the loss is proportional to the velocity:</p><span class="eq">f = 64 / Re          h<sub>f</sub> = 32 μ L v / ( ρ g D² )</span>
+<p><b>Turbulent flow.</b> For a pipe of roughness ε the factor depends on Re and on the relative roughness ε / D. Two methods are available on the bench:</p>
+<span class="eq">Colebrook-White: 1/√f = −2 log₁₀ ( ε/(3.7 D) + 2.51 / ( Re √f ) )   (solved by iteration)</span>
+<span class="eq">Haaland: 1/√f = −1.8 log₁₀ [ ( ε/(3.7 D) )<sup>1.11</sup> + 6.9 / Re ]</span>
+<p>Between Re = 2300 and 4000 the flow is unstable and no formula is reliable; the theoretical value is interpolated between 64 / 2300 and the turbulent value at 4000 and is only indicative. For a smooth pipe the head loss is proportional to v<sup>n</sup> with n = 1 for laminar and about 1.75 to 2 for turbulent flow; a plot of ln h<sub>f</sub> against ln v gives n as its slope.</p>
+<p><b>Manometer and pressure along the pipe.</b> The two columns of the manometer are connected to the taps and to a common air space. The difference of the levels is the head loss between the taps, h<sub>f</sub> = h₁ − h₂, and the mean level stays near its initial value because the air is trapped. The pressure head in the pipe falls linearly with the distance, by h<sub>f</sub> / L per metre.</p>
+<p><b>Entrance length.</b> The profile is fully developed after about 0.06 Re D (laminar) or 4.4 Re<sup>1/6</sup> D (turbulent) from the inlet. A tap closer to the inlet than this reads a larger loss than the Darcy-Weisbach equation, which is for fully developed flow.</p></details>
+<details><summary>Experimental procedure</summary><ol>
+<li>Start the pump, fill the supply tank and let the water flow through the test pipe; remove the air from the pipe and from the connecting tubes.</li>
+<li>Adjust the air valve and the hand pump so that the two manometer columns stand at a convenient level in the middle of the scale.</li>
+<li>Open the flow control valve and read the levels h₁ and h₂; the head loss is h₁ − h₂. Take the first reading at a head loss of about 30 mm.</li>
+<li>Collect the water in the measuring cylinder for a timed period and read the volume. Read the temperature of the water.</li>
+<li>Close the valve in steps and repeat for at least eight flow rates.</li>
+<li>Calculate Q, v, Re, the experimental friction factor and the theoretical friction factor; plot ln h<sub>f</sub> against ln v and f against Re.</li></ol></details>
+<details><summary>Results and discussion</summary><div id="disc"></div></details>
+<details><summary>Conclusion</summary><p>The head loss between the taps increases with the flow rate. At the low Reynolds numbers of the report the flow is laminar and the head loss is approximately proportional to the velocity; the theoretical laminar friction factor is 64 / Re. The measured head losses in the report are smaller than the laminar prediction at the lower flow rates, and the friction factors printed in the report are the theoretical values. The friction factors calculated from the measured head losses are given next to them, without changing the readings. Turbulent flow can be examined on the virtual bench by raising the supply head or by increasing the diameter of the pipe.</p></details>
+<details><summary>Precautions and limitations</summary><ul>
+<li>Remove all air from the pipe and from the connecting tubes; air bubbles change the manometer readings.</li>
+<li>Wait until the manometer levels are steady and read them at the bottom of the meniscus at eye level.</li>
+<li>Measure the water temperature, since the viscosity changes by about 2 % per degree.</li>
+<li>Use a measuring time long enough for a volume that can be read to 1 % or better.</li>
+<li>The theoretical friction factor assumes fully developed flow in a uniform pipe; the head loss at a tap close to the inlet is larger. The transitional range is interpolated and is only indicative.</li>
+<li>In the virtual bench the pressure head is assumed to fall linearly along the pipe, the manometer reads exactly the calculated head loss (rounded to the scale resolution), and the pipe radius is drawn enlarged for visibility; the lengths are to scale.</li>
+<li>The supply head limits the flow that can be reached; with D = 3 mm and a head of 1 m the flow stays laminar or transitional.</li></ul></details>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+/*PHYS-START*/
+const PI=Math.PI,clampN=(v,a,b)=>Math.min(b,Math.max(a,v)),sm=(a,b,x)=>{const t=clampN((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const WT=[[0,999.84,1.7921],[5,999.97,1.5182],[10,999.70,1.3059],[15,999.10,1.1375],[20,998.21,1.0016],[25,997.05,.8900],[30,995.65,.7972],[35,994.03,.7194],[40,992.22,.6527],[45,990.21,.5958],[50,988.04,.5465],[55,985.69,.5040],[60,983.20,.4665]];
+function props(T,muOv){T=clampN(T,0,60);let i=Math.min(WT.length-2,Math.floor(T/5));const a=WT[i],b=WT[i+1],f=(T-a[0])/5,rho=a[1]+(b[1]-a[1])*f;let mu=Math.exp(Math.log(a[2])+(Math.log(b[2])-Math.log(a[2]))*f)*1e-3;if(muOv>0)mu=muOv;return{rho,mu,nu:mu/rho}}
+const areaOf=D=>PI*D*D/4,RE_LAM=2300,RE_TUR=4000;
+function classify(Re){Re=Math.round(Re*1e4)/1e4;return Re<RE_LAM?'laminar':Re<=RE_TUR?'transitional':'turbulent'}
+const reOf=(Q,D,nu)=>4*Q/(PI*D*nu);
+/* Darcy friction factor (Darcy-Weisbach, f = 4 x Fanning): hf = f (L/D) v^2 / 2g */
+function colebrook(Re,rr){let f=.25/Math.pow(Math.log10(rr/3.7+5.74/Math.pow(Re,.9)),2);for(let i=0;i<30;i++){const s=1/Math.sqrt(f),g=-2*Math.log10(rr/3.7+2.51*s/Re),fn=1/(g*g);if(Math.abs(fn-f)<1e-12){f=fn;break}f=fn}return f}
+function haaland(Re,rr){const x=Math.pow(rr/3.7,1.11)+6.9/Re,g=-1.8*Math.log10(x);return 1/(g*g)}
+function fTurb(Re,rr,m){return m==='haaland'?haaland(Re,rr):colebrook(Re,rr)}
+function fricF(Re,rr,m){if(!(Re>0))return 0;if(Re<RE_LAM)return 64/Re;const ft=fTurb(Math.max(Re,RE_TUR),rr,m);if(Re>=RE_TUR)return ft;return 64/RE_LAM+(ft-64/RE_LAM)*sm(RE_LAM,RE_TUR,Re)}
+const hfOf=(f,L,D,v,g)=>f*(L/D)*v*v/(2*g);
+const fOfHf=(hf,L,D,v,g)=>v>0?hf*2*g*D/(L*v*v):null;
+const hfLam=(mu,rho,L,D,v,g)=>32*mu*L*v/(rho*g*D*D);
+function rowCalc(r,P){const o={Q:null,v:null,Re:null,reg:null,nu:null,rho:null,mu:null,A:null,hf:null,fe:null,ft:null,hft:null,hl:null,rr:null};if(!(r.D>0))return o;o.A=areaOf(r.D);
+ if(r.nu>0){o.nu=r.nu;o.rho=r.rho||1000;o.mu=o.nu*o.rho}else if(r.T!=null&&isFinite(r.T)){const p=props(r.T,r.mu);o.rho=p.rho;o.mu=p.mu;o.nu=p.nu}
+ if(r.h1!=null&&r.h2!=null)o.hf=r.h1-r.h2;
+ if(r.V>0&&r.t>0){o.Q=r.V/r.t;o.v=o.Q/o.A;if(o.nu){o.Re=o.v*r.D/o.nu;o.reg=classify(o.Re)}}
+ if(o.v>0&&r.L>0&&o.hf!=null&&o.hf>0)o.fe=fOfHf(o.hf,r.L,r.D,o.v,P.g);
+ if(o.Re>0&&r.L>0){o.rr=P.eps/r.D;o.ft=fricF(o.Re,o.rr,P.meth);o.hft=hfOf(o.ft,r.L,r.D,o.v,P.g);o.hl=hfLam(o.mu,o.rho,r.L,r.D,o.v,P.g)}return o}
+/* maximum flow the supply head can drive through the pipe (valve open): Hs = f (Lp/D) v^2/2g + (1+Kin) v^2/2g */
+function qMax(Hs,Lp,D,nu,P){const need=v=>{const Re=v*D/nu,f=fricF(Re,P.eps/D,P.meth);return(f*Lp/D+1+.5)*v*v/(2*P.g)};let a=1e-4,b=30;for(let i=0;i<80;i++){const m=(a+b)/2;if(need(m)<Hs)a=m;else b=m}return a*areaOf(D)}
+/* ---- apparatus ---- */
+const HT_=.25,AT_=.004,PUMPQ=2e-4,CYLMAX=1e-3;
+function mkRig(){return{Q:5e-6,D:.003,Lp:.8,x1:.15,x2:.65,T:20,muOv:null,eps:1.5e-6,pump:true,hT:HT_,Qe:0,run:0,Hm:.33,col:{on:false,t:0,V:0,mode:'time',target:20,tv:1e-4},cyl:0,msg:'',paused:false}}
+function limits(s,P){const w=props(s.T,s.muOv),qm=qMax(P.Hs,s.Lp,s.D,w.nu,P);return{w,qm}}
+function stepRig(s,dt,P){s.run+=dt;const {qm}=limits(s,P);let q=Math.min(s.Q,qm);
+ if(s.pump)s.Qe=q;else{const f=Math.sqrt(clampN(s.hT/HT_,0,1));s.Qe=s.hT<.003?0:q*f}
+ if(s.pump)s.hT=clampN(s.hT+(PUMPQ-s.Qe)/AT_*dt,0,HT_);else s.hT=Math.max(0,s.hT-s.Qe/AT_*dt);
+ if(s.col.on){const c=s.col;let dv=s.Qe*dt,room=CYLMAX-s.cyl;if(dv>=room){dv=room;c.on=false;s.msg='The measuring cylinder is full.'}c.V+=dv;s.cyl+=dv;c.t+=dt;
+  if(c.on&&c.mode==='time'&&c.t>=c.target-1e-9){c.t=c.target;c.on=false}if(c.on&&c.mode==='vol'&&c.V>=c.tv)c.on=false}}
+/* bench state at the current flow: friction, taps and manometer */
+function bench(s,P){const w=props(s.T,s.muOv),A=areaOf(s.D),Q=s.Qe,v=Q/A,Re=reOf(Q,s.D,w.nu),rr=s.eps/s.D,f=fricF(Re,rr,P.meth),L=Math.abs(s.x2-s.x1),hf=hfOf(f,L,s.D,v,P.g),J=Q>0?hf/L:0;
+ const H=x=>J*(s.Lp-x),H1=H(Math.min(s.x1,s.x2)),H2=H(Math.max(s.x1,s.x2)),m1=s.Hm+hf/2,m2=s.Hm-hf/2,SC=.5;
+ return{w,A,Q,v,Re,rr,f,L,hf,J,H,H1,H2,p1:w.rho*P.g*H1,p2:w.rho*P.g*H2,m1,m2,off:Math.max(m1,m2)>SC||Math.min(m1,m2)<0,reg:classify(Re),Le:Re<RE_LAM?.06*Re*s.D:4.4*Math.pow(Math.max(Re,1),1/6)*s.D}}
+const readM=(x,res)=>Math.round(x/res)*res;
+/*PHYS-END*/
+
+const $=id=>document.getElementById(id),V3=THREE.Vector3;
+const fx=(x,d)=>(x==null||!isFinite(x))?'—':(+x).toFixed(d);
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':''};
+function sci(x,d){d=d==null?2:d;if(x==null||!isFinite(x)||x===0)return'—';const a=x.toExponential(d).split('e');return a[0]+'×10'+[...String(+a[1])].map(c=>SUP[c]||c).join('')}
+const PAL=['#4aa3ff','#ff9f1c','#2fbf7f','#b57bff','#e0457b'];
+const P={g:9.81,eps:1.5e-6,meth:'colebrook',Hs:1,res:.001,nvx:4};
+const NU_REP=1.002e-6;
+/* original report data (never modified). V in m3, t in s, h1 and h2 in m, D and L in m. nu = 1.002e-6 m2/s reproduces the reported Re */
+const ORIG=[[1.03e-4,20.09,.400,.255,.145,5.13e-6,.7266,2175.45,'Turbulent',.0463],[9.8e-5,20.26,.380,.275,.105,4.84e-6,.6856,2052.69,'Turbulent',.0469],[8.3e-5,20.37,.370,.290,.080,4.07e-6,.5765,1726.05,'Laminar',.0371],[7.0e-5,20.00,.363,.300,.063,3.50e-6,.4958,1484.43,'Laminar',.0431],[6.5e-5,20.00,.360,.305,.055,3.25e-6,.4603,1378.14,'Laminar',.0464]].map(a=>({V:a[0],t:a[1],h1:a[2],h2:a[3],hr:a[4],D:.003,L:.5,T:null,nu:NU_REP,Qr:a[5],vr:a[6],Rer:a[7],rem:a[8],fr:a[9]}));
+const cp=r=>Object.assign({},r);
+const DS={orig:ORIG,work:ORIG.map(cp),sess:[]};
+const DSN={orig:'Original report data (locked). The columns marked reported are the values printed in the report; the calculated columns are recomputed from the readings.',work:'Student experimental data: an editable copy of the report table. Edited cells are outlined; the reported columns keep the report values.',sess:'Live virtual experiment data: readings recorded from the simulated apparatus (volume, time and the manometer levels). The reported columns hold the values set on the bench.'};
+let ds='orig',sel=0,S,tab=1,CH=null,BN=null,LOGAX=false;
+const PARS=[['g','Gravitational acceleration','m/s²','rep',9.7,9.9,.01],['Hs','Supply head of the water tank above the pipe','m','asm',.3,5,.1],['res','Resolution of the manometer scale','m','asm',.0005,.005,.0005],['nvx','Radial drawing scale of the pipe','–','asm',1,8,.5]];
+
+/* ---------- scene ---------- */
+const vw=$('vw'),cv=$('c3'),rd=new THREE.WebGLRenderer({canvas:cv,antialias:true});rd.shadowMap.enabled=true;rd.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xdfe6ec);
+const cam=new THREE.PerspectiveCamera(42,1.5,.02,60),ct=new THREE.OrbitControls(cam,cv);ct.enableDamping=true;ct.minDistance=.12;ct.maxDistance=10;ct.maxPolarAngle=Math.PI/2.02;
+sc.add(new THREE.HemisphereLight(0xffffff,0x778899,.95));
+const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(2,5,3);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);Object.assign(dl.shadow.camera,{left:-5,right:5,top:5,bottom:-5});sc.add(dl);
+const mat=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r==null?.5:r,metalness:m||0});
+const glassM=()=>new THREE.MeshPhongMaterial({color:0xd7ecff,transparent:true,opacity:.18,shininess:100,depthWrite:false,side:THREE.DoubleSide});
+const waterM=()=>new THREE.MeshPhongMaterial({color:0x3f9bff,transparent:true,opacity:.5,shininess:80,depthWrite:false});
+function add(o,p){(p||sc).add(o);return o}
+function box(w,h,d,x,y,z,m,p){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;return add(o,p)}
+function cyl(rt,rb,h,x,y,z,m,p,rx,rz){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,24),m);o.position.set(x,y,z);o.rotation.x=rx||0;o.rotation.z=rz||0;o.castShadow=o.receiveShadow=true;return add(o,p)}
+function ubox(m){const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);return new THREE.Mesh(g,m)}
+function ucyl(m,n){const g=new THREE.CylinderGeometry(1,1,1,n||20);g.translate(0,.5,0);return new THREE.Mesh(g,m)}
+const steel=mat(0x9aa5b1,.35,.8),dark=mat(0x39485a,.6,.4),wallM=mat(0xe9edf1,.9),red=mat(0xd32f2f,.5),wood=mat(0x8a6a44,.7),blue=mat(0x1f5fa8,.5,.3),green=mat(0x2e7d32,.5,.4),brass=mat(0xc9a14a,.35,.8);
+const BT=.75,YP=1.05,TX=-.3,TNW=.3,TNH=.3,TND=.2,TBY=YP-.12,XV=1.2;
+box(12,.1,8,0,-.05,-.5,mat(0x8f99a3,.85));box(12,4.4,.1,0,2.2,-3.05,wallM);box(.1,4.4,8,-6,2.2,-.5,wallM);box(.1,4.4,8,6,2.2,-.5,wallM);
+(function(){const c=document.createElement('canvas');c.width=1024;c.height=420;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1024,420);x.fillStyle='#123';x.font='bold 54px sans-serif';x.fillText('Pipe Friction',50,120);x.font='34px sans-serif';x.fillText('h_f = f ( L / D ) ( v² / 2g )',50,205);x.fillText('laminar: f = 64 / Re',50,270);x.fillText('Colebrook-White / Haaland for turbulent flow',50,335);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.07),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(.4,2.7,-3);sc.add(m)})();
+box(5,.06,1,.4,BT-.03,0,wood);[[-2.05,-.42],[2.85,-.42],[-2.05,.42],[2.85,.42]].forEach(a=>box(.06,BT-.06,.06,a[0],(BT-.06)/2,a[1],dark));box(4.9,.03,.9,.4,.25,0,dark);
+const SX=-1.45,SW=.6,SZ=.5,SHt=.4;
+{const g=new THREE.Mesh(new THREE.BoxGeometry(SW,SHt,SZ),glassM());g.position.set(SX,BT+SHt/2,0);g.renderOrder=3;sc.add(g);const e=new THREE.LineSegments(new THREE.EdgesGeometry(g.geometry),new THREE.LineBasicMaterial({color:0x5b6f80}));e.position.copy(g.position);sc.add(e)}
+const sumpW=ubox(waterM());sumpW.position.set(SX,BT+.01,0);sumpW.scale.set(SW-.02,.3,SZ-.02);sc.add(sumpW);box(SW+.04,.02,SZ+.04,SX,BT+.01,0,dark);
+const pumpG=new THREE.Group();pumpG.position.set(-.95,BT+.12,.2);sc.add(pumpG);cyl(.07,.07,.12,0,0,0,blue,pumpG,0,Math.PI/2);cyl(.09,.09,.2,.17,0,0,green,pumpG,0,Math.PI/2);
+const fan=new THREE.Group();fan.position.set(.29,0,0);pumpG.add(fan);for(let k=0;k<6;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.004,.07,.012),steel);b.rotation.x=k*Math.PI/6;fan.add(b)}box(.34,.02,.14,.08,-.095,0,dark,pumpG);
+const pipeM=new THREE.MeshPhongMaterial({color:0xbfe0f5,transparent:true,opacity:.4,depthWrite:false}),FLOWS=[];
+function pipe(pts,r,on,N){const vs=pts.map(a=>new V3(a[0],a[1],a[2])),path=new THREE.CurvePath();for(let i=1;i<vs.length;i++)path.add(new THREE.LineCurve3(vs[i-1],vs[i]));
+ const m=add(new THREE.Mesh(new THREE.TubeGeometry(path,vs.length*10,r,12,false),pipeM));m.renderOrder=2;
+ for(let i=1;i<vs.length-1;i++){const s=add(new THREE.Mesh(new THREE.SphereGeometry(r,12,12),pipeM));s.position.copy(vs[i])}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*3),3));const o=add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.011})));o.frustumCulled=false;
+ FLOWS.push({path,len:path.getLength(),o,N,on,ph:Math.random()});return FLOWS[FLOWS.length-1]}
+pipe([[-.8,BT+.14,.2],[-.65,BT+.14,.2],[-.65,TBY,.2],[TX-.05,TBY,.2],[TX-.05,TBY+.02,.1]],.014,()=>S&&S.pump,36);
+pipe([[TX+TNW/2-.02,YP+.18,-.06],[TX+TNW/2+.05,YP+.18,-.06],[TX+TNW/2+.05,BT+.5,-.4],[SX+.2,BT+.5,-.4],[SX+.2,BT+.3,-.25]],.012,()=>S&&S.pump&&S.hT>=HT_-.002,36);
+box(2.7,.012,.1,.0,BT+.006,-.42,dark);box(2.7,.04,.008,.0,BT+.026,-.47,steel);box(2.7,.04,.008,.0,BT+.026,-.37,steel);
+pipe([[XV+.1,BT+.03,-.42],[0,BT+.03,-.42],[SX+.1,BT+.03,-.42],[SX+.1,BT+.25,-.3]],.01,()=>S&&(S.Qe>0||(S.pump&&S.hT>=HT_-.002)),34);
+/* water supply tank */
+{const g=new THREE.Mesh(new THREE.BoxGeometry(TNW,TNH,TND),glassM());g.position.set(TX,TBY+TNH/2,0);g.renderOrder=3;sc.add(g);const e=new THREE.LineSegments(new THREE.EdgesGeometry(g.geometry),new THREE.LineBasicMaterial({color:0x5b6f80}));e.position.copy(g.position);sc.add(e)}
+const tankW=ubox(waterM());tankW.position.set(TX,TBY,0);tankW.scale.set(TNW-.01,TNH*.83,TND-.01);tankW.renderOrder=2;sc.add(tankW);
+box(.012,.12,TND,TX+TNW/2-.06,TBY+.18,0,steel);
+[[TX-TNW/2+.02,.1],[TX+TNW/2-.02,.1],[TX-TNW/2+.02,-.1],[TX+TNW/2-.02,-.1]].forEach(a=>box(.02,TBY-BT,.02,a[0],BT+(TBY-BT)/2,a[1],steel));box(TNW+.06,.012,TND+.06,TX,TBY-.006,0,dark);
+/* thermometer on the tank */
+{const c=document.createElement('canvas');c.width=64;c.height=512;const x=c.getContext('2d');x.fillStyle='rgba(252,253,255,.95)';x.fillRect(0,0,64,512);x.strokeStyle='#123';x.fillStyle='#123';x.font='bold 20px sans-serif';x.textBaseline='middle';
+ for(let t=0;t<=60;t+=2){const y=500-t/60*488,mj=t%10===0;x.lineWidth=mj?2.5:1;x.beginPath();x.moveTo(34,y);x.lineTo(mj?14:24,y);x.stroke();if(mj)x.fillText(t,38-0,y)}
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(.04,.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));m.position.set(TX+TNW/2+.03,TBY+TNH/2,TND/2+.012);sc.add(m)}
+const thL=ubox(new THREE.MeshBasicMaterial({color:0xe53935}));thL.position.set(TX+TNW/2+.017,TBY+TNH/2-.15+.006,TND/2+.014);thL.scale.set(.004,.1,.004);sc.add(thL);
+const thB=new THREE.Mesh(new THREE.SphereGeometry(.0065,12,12),new THREE.MeshBasicMaterial({color:0xe53935}));thB.position.set(TX+TNW/2+.017,TBY+TNH/2-.152,TND/2+.014);sc.add(thB);
+/* geometry that follows the pipe length, tap positions and diameter */
+const GG=new THREE.Group();sc.add(GG);let GOBJ=[],VX=4,pipeW=null,hgl=null,hglL=null,dropL=[],limbW=[],valS=[],XM=.45,Y0=BT+.2,ML=.5,limbX=[XM-.05,XM+.05],LIMBZ=-.22;
+function gadd(o){GG.add(o);GOBJ.push(o);return o}
+function gline(pts,col,depth){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(a=>new V3(a[0],a[1],a[2]))),new THREE.LineBasicMaterial({color:col,depthTest:depth!==false}));return gadd(l)}
+function tubePath(pts,r,m){const vs=pts.map(a=>new V3(a[0],a[1],a[2])),path=new THREE.CurvePath();for(let i=1;i<vs.length;i++)path.add(new THREE.LineCurve3(vs[i-1],vs[i]));const t=new THREE.Mesh(new THREE.TubeGeometry(path,vs.length*6,r,8,false),m);t.renderOrder=2;return gadd(t)}
+const tubeM=new THREE.MeshPhongMaterial({color:0x7fc4ff,transparent:true,opacity:.55,shininess:60,depthWrite:false});
+function rebuildGeo(){GOBJ.forEach(o=>{GG.remove(o);if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose()});GOBJ=[];dropL=[];limbW=[];
+ const Lp=S.Lp,R=S.D/2,x1=Math.min(S.x1,S.x2),x2=Math.max(S.x1,S.x2);
+ /* pipe (drawn with its radius multiplied by the drawing scale) */
+ const gl=new THREE.Mesh(new THREE.CylinderGeometry(R*VX+.0015,R*VX+.0015,Lp,28,1,true),glassM());gl.rotation.z=Math.PI/2;gl.position.set(Lp/2,YP,0);gl.renderOrder=4;gadd(gl);
+ pipeW=new THREE.Mesh(new THREE.CylinderGeometry(R*VX,R*VX,Lp,28),new THREE.MeshPhongMaterial({color:0x3f9bff,transparent:true,opacity:.42,depthWrite:false}));pipeW.rotation.z=Math.PI/2;pipeW.position.set(Lp/2,YP,0);pipeW.renderOrder=3;gadd(pipeW);
+ [[-.012,.015],[Lp+.006,.015]].forEach(a=>{const f=new THREE.Mesh(new THREE.CylinderGeometry(R*VX+.006,R*VX+.006,a[1],24),steel);f.rotation.z=Math.PI/2;f.position.set(a[0],YP,0);gadd(f)});
+ const hs=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.16,14),pipeM);hs.rotation.z=Math.PI/2;hs.position.set(-.09,YP,0);gadd(hs);
+ const ho=[[Lp+.01,YP,0],[Lp+.05,YP,0],[Lp+.1,YP-.01,0],[XV-.06,YP,0]];tubePath(ho,.007,tubeM);
+ /* pressure tappings and connecting tubes */
+ [x1,x2].forEach((x,i)=>{const st=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.045,12),brass);st.position.set(x,YP+R*VX+.02,0);gadd(st);const nt=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.012,12),brass);nt.position.set(x,YP+R*VX+.045,0);gadd(nt);
+  const yh=YP+.14+i*.04,zz=-.2+i*.02,lb=limbX[i];tubePath([[x,YP+R*VX+.05,0],[x,yh,0],[x,yh,zz],[lb,yh,zz],[lb,Y0-.04,zz],[lb,Y0-.04,LIMBZ],[lb,Y0,LIMBZ]],.0035,tubeM)});
+ /* support frame under the pipe */
+ [Math.min(.12,Lp*.2),Lp-Math.min(.12,Lp*.2)].forEach(x=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.02,YP-.03-BT,.02),steel);p.position.set(x,BT+(YP-.03-BT)/2,0);gadd(p);const c=new THREE.Mesh(new THREE.BoxGeometry(.05,.012,.05),dark);c.position.set(x,YP-R*VX-.012,0);gadd(c)});
+ const rl=new THREE.Mesh(new THREE.BoxGeometry(Lp,.012,.03),dark);rl.position.set(Lp/2,BT+.25,0);gadd(rl);
+ /* graduated scale along the pipe */
+ {const c=document.createElement('canvas');c.width=2048;c.height=80;const g=c.getContext('2d');g.fillStyle='rgba(250,252,255,.94)';g.fillRect(0,0,2048,80);g.strokeStyle='#234';g.fillStyle='#123';g.font='bold 26px sans-serif';g.textAlign='center';
+  for(let mm=0;mm<=Lp*1000;mm+=10){const px=mm/(Lp*1000)*2040+4,mj=mm%100===0;g.lineWidth=mj?3:1.3;g.beginPath();g.moveTo(px,0);g.lineTo(px,mj?38:22);g.stroke();if(mj)g.fillText(mm,px,64)}
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(Lp,.026),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));m.position.set(Lp/2,YP-R*VX-.05,.03);gadd(m)}
+ /* test length marker */
+ {const y=YP-R*VX-.085;gline([[x1,y,.03],[x2,y,.03]],0xd32f2f,false);gline([[x1,y-.012,.03],[x1,y+.012,.03]],0xd32f2f,false);gline([[x2,y-.012,.03],[x2,y+.012,.03]],0xd32f2f,false)}
+ /* pressure head line (ribbon above the pipe) */
+ {const NS=60,pos=new Float32Array((NS+1)*2*3),idx=[];for(let i=0;i<NS;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);
+  hgl=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x1e88e5,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}));hgl.frustumCulled=false;hgl.renderOrder=6;gadd(hgl);
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array((NS+1)*3),3));hglL=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0x0d47a1}));hglL.frustumCulled=false;hglL.renderOrder=7;gadd(hglL);
+  [x1,x2].forEach(x=>{const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(x,YP,0),new V3(x,YP+.1,0)]),new THREE.LineBasicMaterial({color:0x0d47a1}));l.frustumCulled=false;l.renderOrder=7;gadd(l);dropL.push({l,x})})}
+ /* manometer water columns follow the levels */
+ limbX.forEach((lx,i)=>{const w=ucyl(new THREE.MeshPhongMaterial({color:0x2f8cff,transparent:true,opacity:.85,shininess:80}),16);w.position.set(lx,Y0,LIMBZ);w.scale.set(.0058,.001,.0058);gadd(w);limbW.push(w)});
+ buildLabels()}
+/* differential manometer: board, limbs, air manifold, air valve and hand pump */
+box(.34,.64,.012,XM,Y0+.22,LIMBZ-.016,mat(0xf4f6f8,.8));box(.36,.02,.06,XM,Y0-.095,LIMBZ-.02,dark);[XM-.15,XM+.15].forEach(x=>box(.02,Y0-.095-BT,.02,x,BT+(Y0-.095-BT)/2,LIMBZ-.02,steel));
+limbX.forEach(lx=>{const g=new THREE.Mesh(new THREE.CylinderGeometry(.0078,.0078,ML+.03,20,1,true),glassM());g.position.set(lx,Y0+(ML+.03)/2-.015,LIMBZ);g.renderOrder=4;sc.add(g)});
+{const c=document.createElement('canvas');c.width=110;c.height=1000;const x=c.getContext('2d');x.fillStyle='rgba(250,252,255,.0)';x.fillRect(0,0,110,1000);x.strokeStyle='#123';x.fillStyle='#123';x.font='bold 26px sans-serif';x.textBaseline='middle';
+ for(let mm=0;mm<=500;mm+=5){const y=1000-mm*2,mj=mm%50===0,mn=mm%10===0;x.lineWidth=mj?3:1.2;x.beginPath();x.moveTo(60,y);x.lineTo(mj?10:mn?30:44,y);x.stroke();if(mj)x.fillText(mm,66,y)}
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(.075,ML),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));m.position.set(XM,Y0+ML/2,LIMBZ-.008);sc.add(m)}
+box(.1+.02,.01,.01,XM,Y0+ML+.025,LIMBZ,glassM2());function glassM2(){return new THREE.MeshPhongMaterial({color:0xcfe6f7,transparent:true,opacity:.35,depthWrite:false})}
+const airV=new THREE.Group();airV.position.set(XM+.095,Y0+ML+.025,LIMBZ);sc.add(airV);cyl(.01,.01,.03,0,0,0,red,airV);box(.04,.006,.01,0,.02,0,dark,airV);
+const bulb=new THREE.Mesh(new THREE.SphereGeometry(.022,14,14),mat(0x8d6e63,.8));bulb.position.set(XM-.1,Y0+ML+.045,LIMBZ);bulb.scale.set(1,1.3,1);sc.add(bulb);
+/* flow control valve, discharge, measuring cylinder, collection tank and stopwatch */
+const vG=new THREE.Group();vG.position.set(XV,YP,0);sc.add(vG);cyl(.011,.011,.12,0,0,0,steel,vG,0,Math.PI/2);box(.07,.07,.07,0,0,0,mat(0x2c6e9e,.4,.6),vG);cyl(.006,.006,.08,0,.07,0,steel,vG);const wheel=new THREE.Group();wheel.position.set(0,.115,0);vG.add(wheel);{const tr=new THREE.Mesh(new THREE.TorusGeometry(.04,.006,8,24),red);tr.rotation.x=Math.PI/2;wheel.add(tr);for(let k=0;k<4;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.08,.004,.006),red);b.rotation.y=k*Math.PI/4;wheel.add(b)}}
+pipe([[XV+.06,YP,0],[XV+.14,YP,0],[XV+.14,BT+.52,0]],.011,()=>S&&S.Qe>0,26);
+const CX=XV+.14,CH_=.36;
+box(.46,.03,.34,CX,BT+.015,0,dark);box(.46,.06,.012,CX,BT+.06,.17,steel);box(.46,.06,.012,CX,BT+.06,-.17,steel);box(.012,.06,.34,CX-.23,BT+.06,0,steel);box(.012,.06,.34,CX+.23,BT+.06,0,steel);
+{const g=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,CH_,32,1,true),glassM());g.position.set(CX,BT+.03+CH_/2,0);g.renderOrder=4;sc.add(g);const base=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.012,24),dark);base.position.set(CX,BT+.036,0);sc.add(base)}
+const cylW=new THREE.Mesh(new THREE.CylinderGeometry(.043,.043,1,32),waterM());cylW.position.set(CX,BT+.04,0);cylW.scale.set(1,.001,1);cylW.renderOrder=2;sc.add(cylW);
+{const c=document.createElement('canvas');c.width=128;c.height=1024;const x=c.getContext('2d');x.strokeStyle='#123';x.fillStyle='#123';x.font='bold 30px sans-serif';x.textBaseline='middle';
+ for(let ml=0;ml<=1000;ml+=50){const y=1010-ml*1.0,mj=ml%100===0;x.lineWidth=mj?3:1.4;x.beginPath();x.moveTo(6,y);x.lineTo(mj?60:38,y);x.stroke();if(mj&&ml>0)x.fillText(ml,64,y)}
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(.06,CH_*.98),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));m.position.set(CX,BT+.04+CH_*.49,.047);sc.add(m)}
+const swC=document.createElement('canvas');swC.width=256;swC.height=128;const swT=new THREE.CanvasTexture(swC);
+box(.2,.1,.1,CX+.38,BT+.05,.1,dark);const swM=new THREE.Mesh(new THREE.PlaneGeometry(.17,.07),new THREE.MeshBasicMaterial({map:swT}));swM.position.set(CX+.38,BT+.058,.1505);sc.add(swM);
+let swLast='';function drawSw(t,on){const k=t.toFixed(2)+(on?'1':'0');if(k===swLast)return;swLast=k;const g=swC.getContext('2d');g.fillStyle='#0c1d12';g.fillRect(0,0,256,128);g.fillStyle=on?'#6dff9c':'#38d27a';g.font='bold 64px ui-monospace,Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(t.toFixed(2)+' s',128,66);swT.needsUpdate=true}
+/* in-pipe flow dots */
+const NDOT=80,dpos=new Float32Array(NDOT*3),dgeo=new THREE.BufferGeometry();dgeo.setAttribute('position',new THREE.BufferAttribute(dpos,3));const dpts=new THREE.Points(dgeo,new THREE.PointsMaterial({color:0xffffff,size:.007}));dpts.frustumCulled=false;dpts.renderOrder=8;sc.add(dpts);let dph=0;
+/* ---------- labels ---------- */
+const LABS=[];
+function lab(t,a,p,w){w=w||.46;const c=document.createElement('canvas');c.width=360;c.height=70;const g=c.getContext('2d');g.fillStyle='rgba(15,28,44,.88)';g.fillRect(0,0,360,70);g.strokeStyle='rgba(255,255,255,.3)';g.strokeRect(.5,.5,359,69);let fs=30;g.font='bold '+fs+'px sans-serif';while(g.measureText(t).width>336&&fs>12){fs--;g.font='bold '+fs+'px sans-serif'}g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,180,36);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(w,w*70/360,1);s.position.set(p[0],p[1],p[2]);s.renderOrder=20;sc.add(s);
+ const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(a[0],a[1],a[2]),new V3(p[0],p[1],p[2])]),new THREE.LineBasicMaterial({color:0x1b2a3a,depthTest:false}));ln.renderOrder=19;ln.frustumCulled=false;sc.add(ln);LABS.push(s,ln)}
+function buildLabels(){LABS.forEach(o=>{sc.remove(o);if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose()});LABS.length=0;const on=$('chkLab')?$('chkLab').checked:true;if(!S)return;
+ const Lp=S.Lp,x1=Math.min(S.x1,S.x2),x2=Math.max(S.x1,S.x2);
+ lab('WATER SUPPLY TANK',[TX,TBY+TNH,0],[TX-.2,YP+.5,.35],.6);lab('THERMOMETER',[TX+TNW/2+.03,TBY+TNH*.6,TND/2+.012],[TX+.3,YP+.45,.4],.4);
+ lab('TEST PIPE (D = '+(S.D*1000).toFixed(1)+' mm)',[Lp*.5,YP+.015,0],[Lp*.5,YP+.62,.32],.8);lab('PRESSURE TAP 1',[x1,YP+.06,0],[x1-.12,YP+.34,.3],.44);lab('PRESSURE TAP 2',[x2,YP+.06,0],[x2+.12,YP+.28,.3],.44);
+ lab('TEST LENGTH L = '+Math.abs(S.x2-S.x1).toFixed(3)+' m',[(x1+x2)/2,YP-.1,.03],[(x1+x2)/2,YP-.3,.35],.78);lab('PRESSURE CONNECTING TUBES',[x2,YP+.18,-.1],[(x1+x2)/2+.3,YP+.5,-.05],.8);
+ lab('DIFFERENTIAL MANOMETER',[XM,Y0+ML*.8,LIMBZ],[XM,Y0+ML+.2,-.1],.74);lab('AIR VALVE',[XM+.095,Y0+ML+.03,LIMBZ],[XM+.3,Y0+ML+.14,-.05],.3);lab('HAND PUMP',[XM-.1,Y0+ML+.05,LIMBZ],[XM-.32,Y0+ML+.14,-.05],.3);lab('PRESSURE HEAD LINE',[Lp*.5,YP+.05,0],[Lp*.5+.3,YP+.85,.1],.62);
+ lab('PIPE SUPPORT FRAME',[Lp-.12,BT+.12,0],[Lp-.1,BT+.5,.4],.52);lab('FLOW CONTROL VALVE',[XV,YP+.1,0],[XV-.05,YP+.38,.3],.54);lab('MEASURING CYLINDER',[CX,BT+.34,.04],[CX+.28,BT+.62,.3],.5);lab('COLLECTION TANK',[CX+.2,BT+.05,.15],[CX+.4,BT+.3,.4],.44);lab('STOPWATCH',[CX+.38,BT+.1,.1],[CX+.62,BT+.35,.3],.3);
+ lab('HYDRAULIC BENCH',[.2,BT,.5],[.1,BT-.2,.7],.4);lab('PUMP',[-.95,BT+.16,.2],[-1.05,BT+.45,.45],.2);lab('SUMP TANK',[SX,BT+.4,.25],[SX-.15,BT+.7,.4],.3);lab('RETURN CHANNEL',[-.3,BT+.02,-.42],[-.4,BT+.3,-.6],.46);
+ LABS.forEach(o=>o.visible=on)}
+$('chkLab').onchange=e=>LABS.forEach(o=>o.visible=e.target.checked);
+/* value tags on the manometer */
+function tag(){const c=document.createElement('canvas');c.width=256;c.height=64;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(.2,.05,1);s.renderOrder=22;sc.add(s);return{c,s,last:''}}
+function setTag(t,txt,col,pos){if(t.last!==txt){t.last=txt;const g=t.c.getContext('2d');g.clearRect(0,0,256,64);g.fillStyle=col;g.fillRect(0,0,256,64);g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,34);t.s.material.map.needsUpdate=true}t.s.position.set(pos[0],pos[1],pos[2])}
+const tg1=tag(),tg2=tag(),tgD=tag();
+
+/* ---------- camera ---------- */
+const VIEWS={ov:[[.45,1.7,2.7],[.3,1.0,0]],pipe:[[.45,1.3,.75],[.4,1.05,0]],mano:[[.5,1.4,.5],[.45,1.2,-.22]],tank:[[-.35,1.4,.8],[-.3,1.05,0]],outlet:[[1.35,1.25,.9],[1.25,.95,0]],bench:[[-.9,1.45,1.9],[-1.0,.95,0]],top:[[.3,3.4,.5],[.3,.9,0]]};
+let tw=null,lw=0,lh=0,acc=0,pw=0,mm='',mt=0,vxLast=-1;const clock=new THREE.Clock();
+let _vA=0,_vK=null;function fitP(p,t){const m=Math.max(1,Math.min(2.6,1.45/Math.max(cam.aspect,.3)));return t.clone().add(p.clone().sub(t).multiplyScalar(m))}
+function go(k){_vK=k;const v=VIEWS[k];tw={p0:cam.position.clone(),t0:ct.target.clone(),p1:fitP(new V3(v[0][0],v[0][1],v[0][2]),new V3(v[1][0],v[1][1],v[1][2])),t1:new V3(v[1][0],v[1][1],v[1][2]),t:0}}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const setMsg=t=>{S.msg=t};
+function syncP(){P.eps=S.eps}
+const lim=()=>limits(S,P);
+const NOFF=Array.from({length:NDOT},()=>{const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.8;return[Math.cos(a)*r,Math.sin(a)*r]});
+
+/* ---------- 3D update ---------- */
+function update3D(dt){const s=S,b=BN,R=s.D/2,vx=VX,m1=clampN(b.m1,0,ML),m2=clampN(b.m2,0,ML);
+ limbW[0].scale.y=Math.max(.001,m1);limbW[1].scale.y=Math.max(.001,m2);
+ const r1=readM(b.m1,P.res),r2=readM(b.m2,P.res);
+ setTag(tg1,'h₁ '+r1.toFixed(3)+' m','rgba(21,101,192,.92)',[limbX[0]-.105,Y0+m1,LIMBZ+.03]);setTag(tg2,'h₂ '+r2.toFixed(3)+' m','rgba(21,101,192,.92)',[limbX[1]+.105,Y0+m2,LIMBZ+.03]);
+ setTag(tgD,'h_f '+(r1-r2).toFixed(3)+' m','rgba(198,40,40,.92)',[XM,Y0+ML+.075,LIMBZ+.03]);
+ const on=$('chkHG').checked,NS=60,pa=hgl.geometry.attributes.position,la=hglL.geometry.attributes.position,y0=YP+R*vx;
+ hgl.visible=hglL.visible=on;dropL.forEach(d=>d.l.visible=on);
+ if(on){for(let i=0;i<=NS;i++){const x=s.Lp*i/NS,H=clampN(b.H(x),0,.55);pa.setXYZ(2*i,x,y0,0);pa.setXYZ(2*i+1,x,y0+H,0);la.setXYZ(i,x,y0+H,0)}pa.needsUpdate=true;la.needsUpdate=true;
+  dropL.forEach(d=>{const H=clampN(b.H(d.x),0,.55),g=d.l.geometry.attributes.position;g.setXYZ(0,d.x,y0,0);g.setXYZ(1,d.x,y0+H+.0001,0);g.needsUpdate=true})}
+ /* water in the pipe */
+ const ev=Math.min(b.v,2)*.28;dph=(dph+ev*dt/Math.max(s.Lp,.3))%1;const fl=$('chkFl').checked&&b.Q>0;dpts.visible=fl;
+ if(fl)for(let k=0;k<NDOT;k++){const x=((dph+k/NDOT)%1)*s.Lp;dpos[3*k]=x;dpos[3*k+1]=YP+NOFF[k][0]*R*vx;dpos[3*k+2]=NOFF[k][1]*R*vx}dgeo.attributes.position.needsUpdate=true;
+ tankW.scale.y=Math.max(.001,TNH*.83*s.hT/HT_);cylW.scale.y=Math.max(.001,CH_*.96*s.cyl/CYLMAX);
+ const q=lim().qm;wheel.rotation.y=-(s.Q/Math.max(q,1e-9))*7;thL.scale.y=Math.max(.004,.28*s.T/60+.004);thB.material.color.set(0xe53935);
+ drawSw(s.col.t,s.col.on);pw+=((s.pump?30:0)-pw)*Math.min(1,dt*2);fan.rotation.x+=pw*dt;
+ const ff=$('chkFl').checked;FLOWS.forEach(f=>{const o=!!f.on()&&ff;f.o.visible=o;if(!o)return;f.ph=(f.ph+dt*.4)%1;const a=f.o.geometry.attributes.position;for(let k=0;k<f.N;k++){const p=f.path.getPoint((f.ph+k/f.N)%1);a.array[k*3]=p.x;a.array[k*3+1]=p.y;a.array[k*3+2]=p.z}a.needsUpdate=true})}
+
+/* ---------- tables ---------- */
+const SCL={V:1e-6,D:1e-3};const DSP={V:1e6,D:1e3};
+const chg=(a,b)=>(a==null?null:a)!==(b==null?null:b);
+function inCell(ed,t,i,f,v){const dv=v==null?null:(DSP[f]?+(v*DSP[f]).toPrecision(6):v);if(!ed)return'<td>'+(dv==null?'—':dv)+'</td>';const o=ORIG[i]?ORIG[i][f]:null;return'<td><input type="number" step="any" data-t="'+t+'" data-i="'+i+'" data-f="'+f+'" value="'+(dv==null?'':dv)+'"'+(chg(v,o)?' class="ed"':'')+'></td>'}
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function lsq(xs,ys){const n=xs.length,mx=mean(xs),my=mean(ys);let sxx=0,sxy=0;for(let i=0;i<n;i++){sxx+=(xs[i]-mx)*(xs[i]-mx);sxy+=(xs[i]-mx)*(ys[i]-my)}return sxx>0?sxy/sxx:null}
+function dataNotes(){const rc=ORIG.map(r=>rowCalc(r,P)),n=[];
+ const dv=rc.map((c,i)=>(ORIG[i].vr-c.v)/c.v*100);
+ n.push('<b>Velocity and flow rate against D = 3 mm.</b> With A = π D² / 4 = '+sci(areaOf(.003),4)+' m² and Q = V / t, the velocities are '+rc.map(c=>c.v.toFixed(4)).join(', ')+' m/s. The reported velocities ('+ORIG.map(r=>r.vr).join(', ')+') are higher by '+dv.map(x=>x.toFixed(2)).join(', ')+' %; the reported flow rates agree with V / t to three figures (row 3: V / t = '+sci(rc[2].Q,4)+' against '+sci(ORIG[2].Qr,2)+', truncated). The Reynolds numbers of the report follow from the reported velocities with ν = 1.002×10⁻⁶ m²/s; the recalculated ones are lower by up to '+Math.max(...rc.map((c,i)=>(ORIG[i].Rer-c.Re)/ORIG[i].Rer*100)).toFixed(2)+' %.');
+ const bl=ORIG.map(r=>.316/Math.pow(r.Rer,.25)),l64=ORIG.map(r=>64/r.Rer);
+ n.push('<b>Friction factor.</b> The friction factors printed in the report are not the values given by the measured head losses. They equal the theoretical values: 64 / Re for rows 3 to 5 ('+l64.slice(2).map(x=>x.toFixed(4)).join(', ')+' against '+ORIG.slice(2).map(r=>r.fr).join(', ')+') and the Blasius turbulent formula 0.316 / Re<sup>0.25</sup> for rows 1 and 2 ('+bl.slice(0,2).map(x=>x.toFixed(4)).join(', ')+' against '+ORIG.slice(0,2).map(r=>r.fr).join(', ')+'). The friction factors calculated from the measured head losses by f = 2 g D h<sub>f</sub> / ( L v² ) are '+rc.map(c=>c.fe.toFixed(4)).join(', ')+'. Both sets are shown in the table, side by side.');
+ n.push('<b>Flow regime.</b> Rows 1 and 2 are marked turbulent in the report, but their Reynolds numbers ('+ORIG[0].Rer+' and '+ORIG[1].Rer+') are below the guideline limit of 2300, so by the guideline they are laminar (close to the transitional range). The remarks are kept as reported.');
+ n.push('<b>Head loss against the laminar law.</b> For laminar flow the Hagen-Poiseuille law gives h<sub>f</sub> = '+rc.map(c=>c.hl.toFixed(3)).join(', ')+' m. The measured losses (0.145, 0.105, 0.080, 0.063, 0.055 m) are '+rc.map((c,i)=>((c.hf/c.hl-1)*100).toFixed(0)+' %').join(', ')+' relative to it; the readings fall more slowly with the flow than the law, so the difference grows at low flow. Possible causes are the manometer zero and resolution, the actual length between the taps, air in the tubes and the inlet length.');
+ const sl=lsq(rc.map(c=>Math.log(c.v)),rc.map(c=>Math.log(c.hf)));
+ n.push('<b>Exponent of the velocity.</b> The slope of ln h<sub>f</sub> against ln v for the five readings is '+sl.toFixed(2)+'; it is 1 for fully developed laminar flow and about 1.75 to 2 for turbulent flow.');
+ n.push('<b>Number of readings.</b> The procedure asks for at least eight flow rates, the first with a head loss of about 30 mm; the report has five flow rates and its smallest head loss is '+Math.min(...rc.map(c=>c.hf*1000)).toFixed(0)+' mm.');
+ return n}
+function renderTable(){const D=DS[ds],ed=ds==='work',del=ed||ds==='sess',rc=D.map(r=>rowCalc(r,P));$('dsName').textContent=DSN[ds];
+ $('thA').innerHTML='<tr><th>#</th><th>Volume V (mL)</th><th>Time t (s)</th><th>h₁ (m)</th><th>h₂ (m)</th><th>Head loss h₁ − h₂ (m)</th><th>Head loss reported (m)</th><th>Q = V / t (m³/s)</th><th>Q reported (m³/s)</th><th>v = Q / A (m/s)</th><th>v reported (m/s)</th>'+(del?'<th></th>':'')+'</tr>';
+ $('thB').innerHTML='<tr><th>#</th><th>D (mm)</th><th>L (m)</th><th>Water (°C)</th><th>ν (m²/s)</th><th>Re calculated</th><th>Re reported</th><th>Regime (guideline)</th><th>Remark reported</th><th>f from h<sub>f</sub></th><th>f reported</th><th>f theory (64/Re or turbulent)</th><th>h<sub>f</sub> theory (m)</th><th>h<sub>f</sub> measured ÷ theory</th></tr>';
+ $('tbA').innerHTML=D.length?D.map((r,i)=>{const c=rc[i];return'<tr data-i="'+i+'"'+(i===sel?' class="sel"':'')+'><td>'+(i+1)+'</td>'+inCell(ed,'A',i,'V',r.V)+inCell(ed,'A',i,'t',r.t)+inCell(ed,'A',i,'h1',r.h1)+inCell(ed,'A',i,'h2',r.h2)+'<td><b>'+fx(c.hf,3)+'</b></td><td>'+fx(r.hr,3)+'</td><td>'+sci(c.Q,3)+'</td><td>'+sci(r.Qr,3)+'</td><td>'+fx(c.v,4)+'</td><td>'+fx(r.vr,4)+'</td>'+(del?'<td><button data-del="'+i+'">✕</button></td>':'')+'</tr>'}).join(''):'<tr><td colspan="12" style="text-align:left;color:var(--mu)">No readings yet. Start a collection, then press Record reading.</td></tr>';
+ $('tbB').innerHTML=D.length?D.map((r,i)=>{const c=rc[i];return'<tr data-i="'+i+'"'+(i===sel?' class="sel"':'')+'><td>'+(i+1)+'</td>'+inCell(ed,'B',i,'D',r.D)+inCell(ed,'B',i,'L',r.L)+(ed?inCell(ed,'B',i,'T',r.T):'<td>'+(r.T==null?'not recorded':r.T)+'</td>')+'<td>'+sci(c.nu,4)+'</td><td><b>'+fx(c.Re,1)+'</b></td><td>'+fx(r.Rer,1)+'</td><td>'+(c.reg?cap(c.reg):'—')+'</td><td>'+(r.rem||'—')+'</td><td><b>'+fx(c.fe,4)+'</b></td><td>'+fx(r.fr,4)+'</td><td>'+fx(c.ft,4)+'</td><td>'+fx(c.hft,3)+'</td><td>'+(c.fe!=null&&c.hft>0?(c.hf/c.hft).toFixed(2):'—')+'</td></tr>'}).join(''):'<tr><td colspan="14" style="text-align:left;color:var(--mu)">—</td></tr>';
+ document.querySelectorAll('#tbA tr[data-i],#tbB tr[data-i]').forEach(tr=>tr.onclick=e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON')return;sel=+tr.dataset.i;renderTable()});
+ document.querySelectorAll('#tbA input,#tbB input').forEach(inp=>inp.onchange=()=>{const v=parseFloat(inp.value),f=inp.dataset.f,r=D[+inp.dataset.i],ok=isFinite(v)&&(f==='h1'||f==='h2'?v>=0:v>0)&&(f!=='T'||(v>=0&&v<=60))&&(f!=='D'||(v>=.5&&v<=60));
+  if(!ok&&!(f==='T'&&inp.value==='')){renderAll();return}
+  if(f==='T'){r.T=inp.value===''?null:v;r.nu=r.T==null?NU_REP:null}else r[f]=ok?v*(SCL[f]||1):null;renderAll()});
+ document.querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>{D.splice(+b.dataset.del,1);if(sel>=D.length)sel=Math.max(0,D.length-1);renderAll()});
+ $('toolA').innerHTML=ed?'<button id="aR">Add row</button><button id="rR">Restore report readings</button>':ds==='sess'?'<button id="xR">Clear live readings</button>':'';
+ if(ed){$('aR').onclick=()=>{D.push({V:null,t:20,h1:null,h2:null,hr:null,D:.003,L:.5,T:20,nu:null,Qr:null,vr:null,Rer:null,rem:null,fr:null});sel=D.length-1;renderAll()};$('rR').onclick=()=>{DS.work=ORIG.map(cp);sel=0;renderAll()}}
+ if(ds==='sess')$('xR').onclick=()=>{D.length=0;sel=0;renderAll()};
+ const re=rc.map(c=>c.Re).filter(x=>x!=null),kv=(a,b)=>'<div><span>'+a+'</span><b>'+b+'</b></div>',pr=rc.map((c,i)=>(c.fe!=null&&c.ft>0)?c.fe/c.ft:null).filter(x=>x!=null),vs=rc.filter(c=>c.hf>0&&c.v>0);
+ const dr=D.map((r,i)=>(r.Rer!=null&&rc[i].Re!=null)?Math.abs(rc[i].Re-r.Rer)/r.Rer*100:null).filter(x=>x!=null);
+ $('stats').innerHTML=(re.length?kv('Readings',re.length)+kv('Smallest and largest Re',Math.min(...re).toFixed(0)+' and '+Math.max(...re).toFixed(0)):'')+(vs.length>=3?kv('Slope of ln h_f against ln v',lsq(vs.map(c=>Math.log(c.v)),vs.map(c=>Math.log(c.hf))).toFixed(2)):'')+(pr.length?kv('Mean f from h_f ÷ f theoretical',mean(pr).toFixed(2)):'')+(dr.length?kv('Largest difference in Re (calculated and reported)',Math.max(...dr).toFixed(2)+' %'):'');
+ $('valid').innerHTML=ds!=='sess'?'<h3>Data notes</h3>'+dataNotes().map(t=>'<div class="note">'+t+'</div>').join(''):''}
+function renderAll(){syncP();BN=bench(S,P);renderTable();renderChart();dash();syncUI();renderSamp();renderDisc();renderWP()}
+function renderWP(){const T=[0,10,20,30,40,50,60],w=S?props(S.T,S.muOv):props(20);
+ $('wth').innerHTML='<tr><th>T (°C)</th><th>ρ (kg/m³)</th><th>μ (Pa·s)</th><th>ν (m²/s)</th></tr>';
+ $('wtb').innerHTML=T.map(t=>{const p=props(t);return'<tr><td>'+t+'</td><td>'+p.rho.toFixed(2)+'</td><td>'+sci(p.mu,4)+'</td><td>'+sci(p.nu,4)+'</td></tr>'}).join('')+'<tr class="sel"><td>'+(S?S.T:20).toFixed(1)+' (bench)</td><td>'+w.rho.toFixed(2)+'</td><td>'+sci(w.mu,4)+'</td><td>'+sci(w.nu,4)+'</td></tr>'}
+function renderSamp(){const blk=(r,k)=>{const c=rowCalc(r,P);return'<p><b>Reading '+k+' (V = '+sci(r.V,2)+' m³, t = '+r.t+' s, h₁ = '+r.h1+' m, h₂ = '+r.h2+' m)</b></p><span class="eq">Q = V / t = '+sci(r.V,2)+' / '+r.t+' = '+sci(c.Q,3)+' m³/s    (reported '+sci(r.Qr,2)+')</span><span class="eq">v = Q / A = '+sci(c.Q,3)+' / '+sci(c.A,4)+' = '+c.v.toFixed(4)+' m/s    (reported '+r.vr+')</span><span class="eq">Re = v D / ν = '+c.v.toFixed(4)+' × '+r.D+' / '+sci(r.nu,3)+' = '+c.Re.toFixed(1)+'    (reported '+r.Rer+')  →  '+c.reg+'</span><span class="eq">h<sub>f</sub> = h₁ − h₂ = '+c.hf.toFixed(3)+' m    f = 2 g D h<sub>f</sub> / ( L v² ) = '+c.fe.toFixed(4)+'    (reported '+r.fr+')</span><span class="eq">f theory = 64 / Re = '+(64/c.Re).toFixed(4)+'    h<sub>f</sub> = f ( L / D ) v² / 2g = '+c.hft.toFixed(3)+' m    (Hagen-Poiseuille '+c.hl.toFixed(3)+' m)</span>'};
+ $('samp').innerHTML='<p><b>Pipe area</b></p><span class="eq">A = π D² / 4 = π × 0.003² / 4 = '+sci(areaOf(.003),4)+' m²</span>'+blk(ORIG[0],1)+blk(ORIG[4],5)}
+function renderDisc(){const rc=ORIG.map(r=>rowCalc(r,P));$('disc').innerHTML='<p>Original readings — the five flow rates are 5.13, 4.84, 4.07, 3.50 and 3.25 mL/s, the velocities 0.73 to 0.46 m/s and the Reynolds numbers '+rc.map(c=>c.Re.toFixed(0)).join(', ')+', all below 2300, so the flow in the 3 mm pipe is laminar by the guideline. The head loss between the taps falls from 0.145 m to 0.055 m as the flow falls.</p><p>The friction factors from the measured head losses are '+rc.map(c=>c.fe.toFixed(3)).join(', ')+', against the laminar value 64 / Re of '+rc.map(c=>(64/c.Re).toFixed(3)).join(', ')+'. The measured head loss is '+(rc[0].hf/rc[0].hl*100-100).toFixed(0)+' % above the Hagen-Poiseuille value at the highest flow and '+(100-rc[4].hf/rc[4].hl*100).toFixed(0)+' % below it at the lowest, so the readings do not follow the proportionality to v of the laminar law; the slope of ln h<sub>f</sub> against ln v is about 1.7. The friction factors printed in the report are the theoretical ones (64 / Re, and the Blasius formula for the two rows marked turbulent); they are not computed from the readings.</p><p>The pressure head falls linearly along the pipe by h<sub>f</sub> / L (about '+(.145/.5).toFixed(2)+' m per metre at the largest flow). Turbulent flow is not reached in the 3 mm pipe with the supply head of the bench; larger diameters or a larger supply head give Re &gt; 4000 and show the effect of roughness on f.</p>'}
+
+/* ---------- dashboard ---------- */
+function dash(){const s=S,b=BN,w=b.w,c=s.col,Qc=c.t>0?c.V/c.t:null,Rc=Qc!=null?reOf(Qc,s.D,w.nu):null,r1=readM(b.m1,P.res),r2=readM(b.m2,P.res),hfe=r1-r2,fe=hfe>0?fOfHf(hfe,b.L,s.D,b.v,P.g):null,xa=Math.min(s.x1,s.x2),qm=lim().qm;
+ const hlam=hfLam(w.mu,w.rho,b.L,s.D,b.v,P.g);
+ const rows=[['Flow rate Q',sci(b.Q,3)+' m³/s = '+(b.Q*1e6).toFixed(3)+' mL/s = '+(b.Q*6e4).toFixed(3)+' L/min'],['Pipe diameter D',(s.D*1000).toFixed(2)+' mm'],['Pipe length (total) / test length L',(s.Lp*1000).toFixed(0)+' mm / '+(b.L*1000).toFixed(0)+' mm (taps at '+(Math.min(s.x1,s.x2)*1000).toFixed(0)+' and '+(Math.max(s.x1,s.x2)*1000).toFixed(0)+' mm)'],['Area A = π D² / 4',sci(b.A,4)+' m²'],['Mean velocity v = Q / A',b.v.toFixed(4)+' m/s'],
+ ['Water temperature',s.T.toFixed(1)+' °C'],['Density ρ / dynamic viscosity μ',w.rho.toFixed(2)+' kg/m³ / '+sci(w.mu,4)+' Pa·s'+(s.muOv?' (set by hand)':'')],['Kinematic viscosity ν',sci(w.nu,4)+' m²/s'],['Reynolds number Re',b.Re.toFixed(1)],['Flow classification (guideline)',cap(b.reg)+(b.reg==='transitional'?' — theoretical f interpolated, indicative':'')],
+ ['Relative roughness ε / D',sci(b.rr,3)+'  (ε = '+(s.eps*1000).toFixed(4)+' mm)'],['Darcy friction factor, theoretical',fx(b.f,5)+(b.reg==='laminar'?'  (64 / Re)':b.reg==='turbulent'?'  ('+(P.meth==='haaland'?'Haaland':'Colebrook-White')+')':'  (interpolated)')],['Friction factor from the manometer reading',fe!=null?fe.toFixed(5):'—'],
+ ['Pressure head at tap 1 / tap 2 (gauge, above the outlet)',b.H1.toFixed(4)+' m / '+b.H2.toFixed(4)+' m'],['Pressure at tap 1 / tap 2 (gauge)',b.p1.toFixed(0)+' Pa / '+b.p2.toFixed(0)+' Pa'],['Head loss, theoretical h_f',b.hf.toFixed(4)+' m   (pressure drop '+(w.rho*P.g*b.hf).toFixed(0)+' Pa)'],['Head loss, experimental (manometer h₁ − h₂)',hfe.toFixed(4)+' m'+(b.off?'  — a column is off the scale':'')],['Difference, experimental − theoretical',b.hf>0?((hfe-b.hf)/b.hf*100).toFixed(1)+' %  (manometer resolution '+(P.res*1000).toFixed(1)+' mm)':'—'],
+ ['Manometer levels h₁ / h₂',r1.toFixed(3)+' m / '+r2.toFixed(3)+' m'],['Hagen-Poiseuille head loss (laminar law)',hlam.toFixed(4)+' m'],['Entrance length (fully developed flow)',(b.Le*1000).toFixed(0)+' mm'+(b.Le>xa?' — tap 1 is at '+(xa*1000).toFixed(0)+' mm, inside it':'')],['Largest flow the supply head can drive',(qm*1e6).toFixed(3)+' mL/s  (valve open, head '+P.Hs.toFixed(1)+' m)'],
+ ['Collected volume V / time t',(c.V*1e6).toFixed(1)+' mL / '+c.t.toFixed(2)+' s'+(c.on?'  (running)':'')],['Q from the collection V / t',Qc!=null?sci(Qc,3)+' m³/s':'—'],['Re from the collection',Rc!=null?Rc.toFixed(1):'—'],['Supply tank level',(s.hT/HT_*100).toFixed(0)+' % of the overflow level'+(s.pump?' (constant head)':'')]];
+ $('dash').innerHTML=rows.map(a=>'<tr><td>'+a[0]+'</td><td>'+a[1]+'</td></tr>').join('');
+ $('hQ').textContent=(b.Q*1e6).toFixed(2)+' mL/s';$('hV').textContent=b.v.toFixed(3)+' m/s';$('hRe').textContent=b.Re.toFixed(0);$('hF').textContent=fx(b.f,4);$('hH').textContent=hfe.toFixed(3)+' m';$('runtag').textContent='Run time '+s.run.toFixed(2)+' s';
+ let m=s.msg;if(!m){if(!s.pump&&s.hT<.003)m='The supply tank is empty: there is no flow. Start the pump to fill it.';else if(!s.pump)m='The pump is stopped: the head falls as the supply tank empties and the flow decreases.';else if(b.Q>0&&b.hf<.03)m='The head loss is below about 30 mm: the manometer reading is uncertain. Open the valve further.';else if(b.off)m='A manometer column is off its scale (0 to 0.5 m): lower the flow rate or move the mean level.';else if(b.Q>0&&b.reg==='transitional')m='Transitional range: the flow is unstable and the theoretical friction factor is only an interpolation.'}
+ $('msg').textContent=m;
+ $('last').innerHTML=b.Q>0?'<b>'+cap(b.reg)+'</b> flow, Re = '+b.Re.toFixed(0)+'. The head loss over the '+(b.L*1000).toFixed(0)+' mm between the taps is '+b.hf.toFixed(3)+' m ('+(b.hf/b.L).toFixed(3)+' m per metre), so the pressure head falls from '+b.H1.toFixed(3)+' m at tap 1 to '+b.H2.toFixed(3)+' m at tap 2. The manometer difference reads '+hfe.toFixed(3)+' m.':'No flow: the flow control valve is closed or the supply tank is empty; the pressure head is the same all along the pipe.';
+ $('swk').innerHTML='<div><span>Stopwatch</span><b>'+c.t.toFixed(2)+' s'+(c.on?' ▶':'')+'</b></div><div><span>Volume in the cylinder</span><b>'+(s.cyl*1e6).toFixed(0)+' mL</b></div><div><span>V / t</span><b>'+(Qc!=null?(Qc*1e6).toFixed(3)+' mL/s':'—')+'</b></div><div><span>Re from V / t</span><b>'+(Rc!=null?Rc.toFixed(0):'—')+'</b></div>'}
+
+/* ---------- graphs ---------- */
+const TABS=['Head loss vs flow rate','Head loss vs velocity','Friction factor vs Reynolds number','Pressure head vs pipe length','Experimental vs theoretical head loss'];
+function geom(a,b,n,lg){const o=[];for(let i=0;i<=n;i++){const t=i/n;o.push(lg?a*Math.pow(b/a,t):a+(b-a)*t)}return o}
+function renderChart(){if(CH){CH.destroy();CH=null}const cs=getComputedStyle(document.documentElement);Chart.defaults.color=cs.getPropertyValue('--mu').trim()||'#586879';Chart.defaults.borderColor='rgba(128,140,155,.3)';
+ const D=DS[ds],rc=D.map(r=>rowCalc(r,P)),b=BN,w=b.w,Lt=b.L;
+ const base=(xt,yt)=>({animation:false,maintainAspectRatio:false,scales:{x:{title:{display:true,text:xt}},y:{title:{display:true,text:yt}}},plugins:{legend:{position:'bottom'}}});
+ const line=(label,data,col,dash,wd)=>({label,data,showLine:true,pointRadius:0,borderColor:col,borderWidth:wd||2,borderDash:dash||[]});
+ const dots=(label,data,col,r,st)=>({label,data,showLine:false,pointRadius:r||5,backgroundColor:col,pointStyle:st||'circle'});
+ const rows=D.map((r,i)=>({r,c:rc[i]})).filter(o=>o.c.hf>0&&o.c.v>0);const dn=ds==='sess'?'Live readings':ds==='work'?'Student readings':'Report readings';
+ const rowsT=rows.filter(o=>o.r.L>0);
+ let cfg,nt='';const nuI=w.nu,rI=w.rho,muI=w.mu;
+ const theory=(Q,Dm)=>{const A=areaOf(Dm),v=Q/A,Re=reOf(Q,Dm,nuI),f=fricF(Re,P.eps/Dm,P.meth);return{v,Re,f,hf:hfOf(f,Lt,Dm,v,P.g),hl:hfLam(muI,rI,Lt,Dm,v,P.g)}};
+ if(tab===1||tab===2){const useQ=tab===1;const qd=rows.map(o=>o.c.Q),qa=Math.max(...qd,b.Q,2e-6)*1.3,qlo=Math.max(.05e-6,Math.min(...qd,b.Q>0?b.Q:1e-5)*.4),qs=LOGAX?geom(qlo,qa,80,true):geom(0,qa,80,false);
+  const T=qs.map(q=>theory(q,S.D)),X=T.map((t,i)=>useQ?qs[i]*1e6:t.v),ds_=[];
+  ds_.push(line('Theory: Darcy-Weisbach with f from Re',T.map((t,i)=>({x:X[i],y:t.hf})),PAL[0],[],2.4));
+  ds_.push(line('Laminar law: h_f = 32 μ L v / ( ρ g D² )',T.map((t,i)=>({x:X[i],y:t.hl})).filter(p=>p.x>0||!LOGAX),'#8a97a5',[6,4],1.5));
+  if(rowsT.length)ds_.push(dots(dn+(ds==='sess'?' (h₁ − h₂)':': h₁ − h₂'),rowsT.map(o=>({x:useQ?o.c.Q*1e6:o.c.v,y:o.c.hf})),PAL[4],6));
+  if(b.Q>0)ds_.push(dots('Bench now (manometer)',[{x:useQ?b.Q*1e6:b.v,y:readM(b.m1,P.res)-readM(b.m2,P.res)}],'#111',8,'star'));
+  const o=base(useQ?'Flow rate Q (mL/s)':'Mean velocity v (m/s)','Head loss h_f (m)');if(LOGAX){o.scales.x.type='logarithmic';o.scales.y.type='logarithmic';o.scales.y.min=1e-4}else{o.scales.x.min=0;o.scales.y.min=0}cfg={type:'scatter',data:{datasets:ds_},options:o};
+  nt=(useQ?'The head loss rises with the flow rate; the theoretical curve is that of a pipe with D = '+(S.D*1000).toFixed(1)+' mm and L = '+(Lt*1000).toFixed(0)+' mm at '+S.T.toFixed(0)+' °C. ':'')+'In the laminar range h_f is proportional to v (slope 1 on log axes), in turbulent flow it rises faster (slope 1.75 to 2). The readings of the report lie below the laminar line at low flow; they are not adjusted.'}
+ else if(tab===3){const ds_=[];const lamX=geom(200,2300,30,true),turX=geom(4000,1e5,50,true),trX=geom(2300,4000,20,false);
+  ds_.push(line('Laminar: f = 64 / Re',lamX.map(x=>({x,y:64/x})),PAL[0],[],2.4));ds_.push(line('Turbulent, ε / D = '+sci(P.eps/S.D,2)+' ('+(P.meth==='haaland'?'Haaland':'Colebrook-White')+')',turX.map(x=>({x,y:fTurb(x,P.eps/S.D,P.meth)})),PAL[1],[],2.4));
+  ds_.push(line('Turbulent, smooth pipe (Colebrook-White)',turX.map(x=>({x,y:colebrook(x,0)})),'#8a97a5',[6,4],1.4));ds_.push(line('Transitional (interpolated, indicative)',trX.map(x=>({x,y:fricF(x,P.eps/S.D,P.meth)})),PAL[2],[3,3],1.6));
+  const pf=D.map((r,i)=>({r,c:rc[i]}));const ex=pf.filter(o=>o.c.fe>0&&o.c.Re>0),rp=pf.filter(o=>o.r.fr>0&&(o.r.Rer>0||o.c.Re>0));
+  if(ex.length)ds_.push(dots(dn+': f from the measured h_f',ex.map(o=>({x:o.c.Re,y:o.c.fe})),PAL[4],6));if(rp.length)ds_.push(dots('f printed in the report',rp.map(o=>({x:o.r.Rer||o.c.Re,y:o.r.fr})),PAL[3],6,'rectRot'));
+  if(b.Q>0){const hfe=readM(b.m1,P.res)-readM(b.m2,P.res);if(hfe>0)ds_.push(dots('Bench now (manometer)',[{x:b.Re,y:fOfHf(hfe,Lt,S.D,b.v,P.g)}],'#111',8,'star'))}
+  const o=base('Reynolds number Re','Darcy friction factor f');o.scales.x.type='logarithmic';o.scales.y.type='logarithmic';o.scales.x.min=200;o.scales.x.max=1e5;o.scales.y.min=.008;o.scales.y.max=.4;cfg={type:'scatter',data:{datasets:ds_},options:o};
+  nt='f is the Darcy friction factor (four times the Fanning factor). The laminar line does not depend on the roughness; above Re = 4000 the curve depends on ε / D. The values printed in the report coincide with the theoretical lines, the values from the measured head loss do not.'}
+ else if(tab===4){const NS=60,xs=geom(0,S.Lp,NS,false),ds_=[];const Hh=xs.map(x=>({x,y:b.H(x)}));
+  ds_.push(line('Pressure head along the pipe (theory, gauge, above the outlet)',Hh,PAL[0],[],2.4));ds_.push(dots('Pressure taps 1 and 2',[{x:Math.min(S.x1,S.x2),y:b.H1},{x:Math.max(S.x1,S.x2),y:b.H2}],PAL[1],8));
+  const r=D[sel];const cr=r?rc[sel]:null;if(cr&&cr.hf>0&&r.L>0){ds_.push(line('Selected row '+(sel+1)+': measured head loss over L, aligned at tap 2',[{x:Math.min(S.x1,S.x2),y:b.H2+cr.hf},{x:Math.max(S.x1,S.x2),y:b.H2}],PAL[4],[],2.2))}
+  const hfe=readM(b.m1,P.res)-readM(b.m2,P.res);if(b.Q>0&&hfe>0)ds_.push(dots('Manometer now: tap 2 level + h₁ − h₂ at tap 1',[{x:Math.min(S.x1,S.x2),y:b.H2+hfe}],'#111',7,'star'));
+  const o=base('Distance from the pipe inlet x (m)','Pressure head above the outlet (m of water)');o.scales.x.min=0;o.scales.x.max=S.Lp;o.scales.y.min=0;cfg={type:'scatter',data:{datasets:ds_},options:o};
+  nt='The pressure head falls linearly along a uniform pipe in fully developed flow, by h_f / L = '+(b.hf/b.L).toFixed(3)+' m per metre at the present flow; the manometer measures only the difference between the two taps.'}
+ else{const ds_=[],tm=Math.max(.05,...rowsT.map(o=>o.c.hft||0),...rowsT.map(o=>o.c.hf),b.hf)*1.15;
+  ds_.push(line('Experimental = theoretical',[{x:0,y:0},{x:tm,y:tm}],'#8a97a5',[6,4],1.4));ds_.push(line('+ 10 %',[{x:0,y:0},{x:tm,y:tm*1.1}],'#b8c2cc',[2,3],1));ds_.push(line('− 10 %',[{x:0,y:0},{x:tm,y:tm*.9}],'#b8c2cc',[2,3],1));
+  const pr=rowsT.filter(o=>o.c.hft>0);if(pr.length)ds_.push(dots(dn,pr.map(o=>({x:o.c.hft,y:o.c.hf})),PAL[4],7));
+  if(b.Q>0&&b.hf>0)ds_.push(dots('Bench now (manometer)',[{x:b.hf,y:readM(b.m1,P.res)-readM(b.m2,P.res)}],'#111',8,'star'));
+  const o=base('Theoretical head loss (m)','Experimental head loss h₁ − h₂ (m)');o.scales.x.min=0;o.scales.y.min=0;cfg={type:'scatter',data:{datasets:ds_},options:o};
+  nt=pr.length?'The theoretical value uses f = 64 / Re for laminar flow (Colebrook-White or Haaland above Re = 4000) with the tap spacing, diameter and viscosity of each reading. The ratio of measured to theoretical head loss ranges from '+Math.min(...pr.map(o=>o.c.hf/o.c.hft)).toFixed(2)+' to '+Math.max(...pr.map(o=>o.c.hf/o.c.hft)).toFixed(2)+'. The readings are not adjusted.':'No readings in this data set. The star is the bench.'}
+ $('cmpTxt').innerHTML=nt?'<div class="sub">'+nt+'</div>':'';CH=new Chart($('ch'),cfg)}
+$('tabs').innerHTML=TABS.map((t,i)=>'<button data-t="'+(i+1)+'"'+(i===0?' class="on"':'')+'>'+(i+1)+'. '+t+'</button>').join('');
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderChart()});
+$('chkLog').onchange=e=>{LOGAX=e.target.checked;renderChart()};
+
+/* ---------- parameters ---------- */
+function buildPars(){$('par').innerHTML='<tr><th>Parameter</th><th>Value</th><th>Status</th></tr>'+PARS.map(a=>'<tr><td>'+a[1]+' ('+a[2]+')</td><td><input type="number" id="p_'+a[0]+'" min="'+a[4]+'" max="'+a[5]+'" step="'+a[6]+'" value="'+P[a[0]]+'"></td><td><span class="chip '+a[3]+'">'+(a[3]==='asm'?'Assumed':'Reported')+'</span></td></tr>').join('')+
+ '<tr><td>Test pipe diameter D (m)</td><td>0.003</td><td><span class="chip rep">Reported</span></td></tr><tr><td>Length between the taps L (m)</td><td>0.5</td><td><span class="chip rep">Reported</span></td></tr><tr><td>Kinematic viscosity of the report ν (m²/s)</td><td>1.002×10⁻⁶</td><td><span class="chip asm">Implied by the report</span></td></tr><tr><td>Water temperature of the report</td><td>not recorded</td><td><span class="chip asm">Not given</span></td></tr><tr><td>Total length of the pipe (m)</td><td>0.8</td><td><span class="chip asm">Assumed</span></td></tr><tr><td>Positions of the taps (m from the inlet)</td><td>0.15 and 0.65</td><td><span class="chip asm">Assumed</span></td></tr><tr><td>Wall roughness ε (mm)</td><td>0.0015 (drawn tube)</td><td><span class="chip asm">Assumed</span></td></tr><tr><td>Laminar / turbulent limits of Re</td><td>2300 / 4000</td><td><span class="chip asm">Guideline</span></td></tr><tr><td>Pump delivery (mL/s)</td><td>200</td><td><span class="chip asm">Assumed</span></td></tr><tr><td>Plan area of the supply tank (cm²)</td><td>40</td><td><span class="chip asm">Assumed</span></td></tr><tr><td>Capacity of the measuring cylinder (mL)</td><td>1000</td><td><span class="chip asm">Assumed</span></td></tr>';
+ PARS.forEach(a=>$('p_'+a[0]).onchange=applyPars)}
+function applyPars(){const bad=[];PARS.forEach(a=>{const e=$('p_'+a[0]),v=parseFloat(e.value);if(!isFinite(v)||v<a[4]||v>a[5]){bad.push(a[1]);e.value=P[a[0]]}else P[a[0]]=v});$('pmsg').textContent=bad.length?'A value outside the allowed range was ignored: '+bad.join('; ')+'.':'';applyVX();clipQ();renderAll()}
+
+/* ---------- actions ---------- */
+function applyVX(){const v=$('chkVX').checked?P.nvx:1;if(v!==vxLast){vxLast=v;VX=v;rebuildGeo()}}
+function clipQ(note){const q=lim().qm;if(S.Q>q){S.Q=q;if(note)setMsg('With a supply head of '+P.Hs.toFixed(1)+' m the valve fully open passes at most '+(q*1e6).toFixed(3)+' mL/s in this pipe: the flow is set to that value. Raise the supply head or use a larger pipe for higher flows.')}}
+function setQ(q,note){S.Q=Math.max(0,q);clipQ(note);syncUI()}
+function setRe(Re){setQ(Re*PI*S.D*BN.w.nu/4,true)}
+function geoChanged(){const L=Math.abs(S.x2-S.x1);S.Lp=clampN(S.Lp,.4,1);S.x1=clampN(S.x1,0,S.Lp);S.x2=clampN(S.x2,0,S.Lp);if(S.x1>S.x2){const t=S.x1;S.x1=S.x2;S.x2=t}if(S.x2-S.x1<.05){if(S.x1+.05<=S.Lp)S.x2=S.x1+.05;else S.x1=S.x2-.05}rebuildGeo();clipQ(true);renderAll()}
+$('qsl').oninput=e=>setQ(+e.target.value*1e-6,true);$('iQ').onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v))setQ(v*1e-6,true);syncUI()};
+$('iRe').onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=0)setRe(v);syncUI()};
+$('bLam').onclick=()=>setRe(1500);$('bTra').onclick=()=>setRe(3150);$('bTur').onclick=()=>setRe(6000);
+$('iD').onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v)){S.D=clampN(v/1000,.002,.012);geoChanged()}else syncUI()};
+$('iLp').onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v)){S.Lp=v;geoChanged()}else syncUI()};
+$('ix1').onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v)){S.x1=v;geoChanged()}else syncUI()};$('ix2').onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v)){S.x2=v;geoChanged()}else syncUI()};
+$('ieps').onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v)){S.eps=clampN(v,0,3)/1000;syncP();clipQ(true);renderAll()}else syncUI()};
+$('imeth').onchange=e=>{P.meth=e.target.value;clipQ(true);renderAll()};
+$('tsl').oninput=e=>{S.T=+e.target.value;clipQ(true);renderAll()};
+$('imu').onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>0){S.muOv=clampN(v,.2,5)*1e-3;clipQ(true);renderAll()}else syncUI()};
+$('bmuT').onclick=()=>{S.muOv=null;clipQ(true);renderAll()};
+$('msl').oninput=e=>{S.Hm=+e.target.value;syncUI()};
+$('bpump').onclick=()=>{S.pump=!S.pump;syncUI()};$('bpause').onclick=()=>{S.paused=!S.paused;syncUI()};
+$('chkVX').onchange=()=>{applyVX();renderAll()};
+$('bcol').onclick=()=>{const c=S.col;if(c.on){c.on=false;setMsg('Collection stopped at '+c.t.toFixed(2)+' s with '+(c.V*1e6).toFixed(1)+' mL.');return}
+ c.mode=$('cmode').value;c.target=clampN(parseFloat($('ctime').value)||20,1,300);c.tv=clampN((parseFloat($('cvol').value)||100)*1e-6,1e-5,CYLMAX);S.cyl=0;c.t=0;c.V=0;c.on=true;if(S.Qe<=0)setMsg('There is no flow to collect.')};
+$('bcemp').onclick=()=>{S.col.on=false;S.col.t=0;S.col.V=0;S.cyl=0;setMsg('The measuring cylinder is emptied and the stopwatch is reset.')};
+$('bcrec').onclick=()=>{const c=S.col;if(c.on){setMsg('Stop the collection (or wait for it to end) before recording.');return}if(!(c.V>0&&c.t>0)){setMsg('Make a collection first: start it, wait for the stopwatch to stop and then record.');return}
+ const b=BN,A=b.A;DS.sess.push({V:c.V,t:+c.t.toFixed(2),h1:+readM(b.m1,P.res).toFixed(4),h2:+readM(b.m2,P.res).toFixed(4),hr:null,D:S.D,L:+b.L.toFixed(4),T:S.T,mu:S.muOv,nu:null,Qr:S.Q,vr:S.Q/A,Rer:reOf(S.Q,S.D,b.w.nu),rem:cap(classify(reOf(c.V/c.t,S.D,b.w.nu))),fr:null});ds='sess';$('dsSel').value='sess';sel=DS.sess.length-1;renderAll()};
+$('breset').onclick=()=>{S=mkRig();S.paused=false;P.eps=S.eps;P.meth='colebrook';$('imeth').value='colebrook';$('chkLog').checked=false;LOGAX=false;setDefaults();vxLast=-1;applyVX();syncUI();renderAll();setMsg('The experiment is reset.')};
+function setDefaults(){$('ctime').value=20;$('cvol').value=100;$('cmode').value='time'}
+$('dsSel').onchange=e=>{ds=e.target.value;sel=0;renderAll()};
+function setBenchRow(r){if(r.D>0)S.D=clampN(r.D,.002,.012);const L=r.L>0?r.L:.5;S.x1=.15;S.x2=.15+L;if(S.x2>S.Lp)S.Lp=Math.min(1,S.x2+.15);if(S.x2>S.Lp){S.x2=S.Lp;S.x1=Math.max(0,S.Lp-L)}S.T=r.T!=null?clampN(r.T,0,60):20;S.muOv=r.mu>0?r.mu:null;S.Q=r.V>0&&r.t>0?r.V/r.t:S.Q;rebuildGeo();S.Qe=S.Q;clipQ(true);renderAll()}
+$('bload').onclick=()=>{const r=DS[ds][sel];if(!r)return;setBenchRow(r);if(!S.msg)setMsg('Bench set to row '+(sel+1)+': D = '+(S.D*1000).toFixed(1)+' mm, L = '+(Math.abs(S.x2-S.x1)*1000).toFixed(0)+' mm, Q = V / t'+(r.T==null?', water at 20 °C (the report does not give the temperature).':'.'))};
+function syncUI(){const s=S,act=document.activeElement,set=(id,v)=>{if(act!==$(id))$(id).value=v};const q=lim();
+ $('bpump').textContent=s.pump?'Pump: running':'Pump: stopped';$('bpump').classList.toggle('on',s.pump);$('bpause').textContent=s.paused?'Resume':'Pause';$('bpause').classList.toggle('on',!!s.paused);$('bcol').textContent=s.col.on?'Stop collection':'Start collection';$('bcol').classList.toggle('on',s.col.on);
+ const qmax=+(q.qm*1e6).toFixed(3);$('qsl').max=qmax;$('qsl').step=+(qmax/1000).toPrecision(2);$('qsl').value=s.Q*1e6;$('qv').textContent=(s.Q*1e6).toFixed(3)+' mL/s';set('iQ',+(s.Q*1e6).toFixed(3));$('iQ').max=Math.max(1,qmax);set('iRe',+reOf(s.Q,s.D,q.w.nu).toFixed(0));
+ set('iD',+(s.D*1000).toFixed(2));set('iLp',+s.Lp.toFixed(3));set('ix1',+s.x1.toFixed(3));set('ix2',+s.x2.toFixed(3));set('ieps',+(s.eps*1000).toFixed(4));$('imeth').value=P.meth;
+ $('tv').textContent=s.T.toFixed(1)+' °C';$('tsl').value=s.T;set('imu',+(q.w.mu*1000).toFixed(4));$('mv').textContent=s.Hm.toFixed(3)+' m';$('msl').value=s.Hm;
+ $('lnote').textContent='Test length between the taps L = '+(Math.abs(s.x2-s.x1)*1000).toFixed(0)+' mm; tap 1 is '+(s.x1*1000).toFixed(0)+' mm from the inlet. The report uses L = 500 mm.';
+ $('qnote').textContent='Maximum flow with the valve open and the supply head of '+P.Hs.toFixed(1)+' m: '+qmax+' mL/s ('+reOf(q.qm,s.D,q.w.nu).toFixed(0)+' = Re). Re = 2300 needs '+(2300*PI*s.D*q.w.nu/4*1e6).toFixed(2)+' mL/s and Re = 4000 needs '+(4000*PI*s.D*q.w.nu/4*1e6).toFixed(2)+' mL/s.';
+ $('wnote').textContent='ρ = '+q.w.rho.toFixed(1)+' kg/m³, μ = '+sci(q.w.mu,3)+' Pa·s, ν = '+sci(q.w.nu,3)+' m²/s'+(s.muOv?' (viscosity set by hand)':' at '+s.T.toFixed(1)+' °C')+'.';
+ $('mnote').textContent='The two columns move equally in opposite directions about this level because the air above them is trapped; h₁ − h₂ is the head loss. Scale 0 to 0.5 m.';
+ document.querySelectorAll('#trb button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.q-s.Q)<1e-12))}
+
+/* ---------- main loop ---------- */
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),w=vw.clientWidth,h=vw.clientHeight;
+ if(w!==lw||h!==lh){rd.setSize(w,h,false);cam.aspect=w/h;if(Math.abs(cam.aspect-_vA)>.03){const _fr=_vA===0;_vA=cam.aspect;if(_vK){go(_vK);if(_fr&&tw)tw.t=1}}cam.updateProjectionMatrix();lw=w;lh=h}
+ if(tw){tw.t=Math.min(1,tw.t+dt/.9);const e=tw.t*tw.t*(3-2*tw.t);cam.position.lerpVectors(tw.p0,tw.p1,e);ct.target.lerpVectors(tw.t0,tw.t1,e);if(tw.t>=1)tw=null}
+ ct.update();const sd=S.paused?0:dt;syncP();if(sd>0)stepRig(S,sd,P);BN=bench(S,P);
+ if(S.msg!==mm){mm=S.msg;mt=6}if(S.msg){mt-=dt;if(mt<=0){S.msg='';mm=''}}
+ update3D(sd);acc+=dt;
+ if(acc>.25){acc=0;dash();const k=[Math.round(BN.Re/20),S.D,S.T,ds,S.Lp,S.x1,S.x2].join('|');if(k!==loop.k){loop.k=k;renderChart()}}
+ rd.render(sc,cam)}
+function init(){S=mkRig();S.paused=false;P.eps=S.eps;vxLast=P.nvx;VX=P.nvx;buildPars();BN=bench(S,P);rebuildGeo();
+ $('trb').innerHTML=ORIG.map((r,i)=>'<button data-q="'+(r.V/r.t)+'">Run '+(i+1)+' · '+(r.V*1e6).toFixed(0)+' mL</button>').join('');
+ document.querySelectorAll('#trb button').forEach(b=>b.onclick=()=>{S.D=.003;S.Lp=.8;S.x1=.15;S.x2=.65;S.T=20;S.muOv=null;rebuildGeo();S.Qe=+b.dataset.q;setQ(+b.dataset.q);setMsg('Bench set to the report run: Q = V / t, D = 3 mm, L = 0.5 m, water at 20 °C.');renderAll()});
+ S.Q=5.127e-6;S.Qe=S.Q;syncUI();renderAll();go('pipe');tw.t=1;loop()}
+init();
+
+</script>
+<!--WS--><script>
+/* ===== Laboratory workspace layout: apparatus + observation table (left), instrument panel (right), results, graphs and notes below ===== */
+(function(){
+const CFG={"ins": [{"type": "scale", "title": "Head loss h<sub>f</sub> (differential manometer)", "src": "hH", "max": 0.5, "step": 0.05, "unit": "m", "dec": 3}, {"type": "dial", "title": "Reynolds number Re", "src": "hRe", "max": 5000, "unit": "", "dec": 0, "zones": [[0, 2300, "#2e9e5b"], [2300, 4000, "#e0a800"], [4000, 100000, "#d64545"]]}, {"type": "digital", "title": "Friction factor f", "src": "hF"}, {"type": "digital", "title": "Flow rate | velocity", "src": "hQ+hV"}, {"type": "stopwatch", "title": "Stopwatch", "btns": [["Collect", "bcol", "go"], ["Record reading", "bcrec"], ["Empty", "bcemp"]], "src": "runtag"}, {"type": "toggles", "title": "Pump and flow regime", "btns": [["@", "bpump", "go"], ["Laminar", "bLam"], ["Transitional", "bTra"], ["Turbulent", "bTur"]]}], "guide": [{"t": "Start the pump", "x": "Water flows through the 3 mm test pipe between the two pressure taps.", "on": ["bpump"], "show": ["bpump"]}, {"t": "Set the flow rate", "x": "Use the flow slider (or type Q or Re). A larger flow gives a larger head loss.", "on": ["qsl", "iQ", "iRe"], "show": ["qsl", "iQ"]}, {"t": "Read the manometer", "x": "The difference of the two water columns is the head loss h<sub>f</sub> between the taps. Read it on the scale.", "on": ["msl"]}, {"t": "Time a collection", "x": "Press <b>Collect</b> and time the collection of a volume to find Q = V / t.", "on": ["bcol"], "show": ["bcol"]}, {"t": "Record the reading", "x": "Press <b>Record reading</b>: velocity, Re, h<sub>f</sub> and the friction factor f = h<sub>f</sub> 2 g D / ( L v² ) are calculated.", "on": ["bcrec"], "show": ["bcrec"]}, {"t": "Repeat at 8 flow rates", "x": "Take readings from low to high flow. Then read the graphs: h<sub>f</sub> against velocity and f against Re with the theory (64 / Re).", "show": ["tabs"]}], "viva": [["State the Darcy–Weisbach equation.", "h<sub>f</sub> = f ( L / D ) ( v² / 2g )."], ["What is f for laminar flow?", "f = 64 / Re, independent of the roughness."], ["What does the head loss do when the velocity increases?", "For laminar flow h<sub>f</sub> is proportional to v; for turbulent flow it is proportional to about v<sup>1.75</sup> to v²."], ["What does the differential manometer measure?", "The difference of the pressure heads of the two taps, which for a horizontal pipe is the friction head loss."], ["Why is the pipe small (3 mm)?", "To reach a measurable head loss at a small flow rate and a low Re."], ["What is relative roughness?", "The ratio ε / D of the roughness height to the diameter; it affects f only in turbulent flow."]], "extra": {}};
+const $=id=>document.getElementById(id),txt=id=>{const e=$(id);return e?e.textContent.trim():''};
+const num=id=>{const m=txt(id).replace(/,/g,'').match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/i);return m?parseFloat(m[0]):NaN};
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const click=id=>{const e=$(id);if(e&&!e.disabled)e.click()};
+const NS='http://www.w3.org/2000/svg',sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const jsv=c=>{try{return new Function('return ('+c+')')()}catch(e){return NaN}};
+const getn=c=>c.js?+jsv(c.js):num(c.src),gets=c=>c.js?String(jsv(c.js)):c.src.split('+').map(txt).filter(x=>x).join(' · ');
+const nice=v=>{if(!(v>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p};
+const fmt=(v,d)=>!isFinite(v)?'—':Math.abs(v)>=1000?v.toFixed(0):(+v.toFixed(d==null?(Math.abs(v)<10?2:1):d)).toString();
+/* ---------- style ---------- */
+const css=`
+#ws{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);gap:12px;padding:12px;height:calc(100vh - var(--hh,72px));min-height:640px}
+#wsL,#wsR{min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 4px 10px 0;scrollbar-width:thin}
+#ws #vw{height:clamp(300px,50vh,540px);min-height:0;flex:none}
+#wsB{padding:0 12px 12px}#wsB>.pn{margin-bottom:12px}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two2>.pn{margin-bottom:0}
+#insGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ins{border:1px solid var(--bd);border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg);min-width:0}
+.ins.full{grid-column:1/-1}.ins .it{font-size:12px;font-weight:600;color:var(--mu);text-align:center}
+.ins svg{width:100%;max-width:170px;height:auto;display:block}.ins.tall svg{max-width:120px}
+.ins .lcd{font:600 19px ui-monospace,Consolas,monospace;background:#10202e;color:#7dd3fc;border-radius:6px;padding:2px 10px;min-width:100px;text-align:center}
+.ins .dig{font:600 15px ui-monospace,Consolas,monospace;text-align:center;word-break:break-word}.ins .sb{font-size:11px;color:var(--mu);text-align:center}
+.ins .ib{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;width:100%}.ins .ib button{font-size:12px;padding:4px 7px;flex:1 1 auto}
+.ins .ib button.go{background:var(--ac);color:#fff;border-color:var(--ac)}
+#gdPn .gt{font-weight:600;font-size:14px;margin:2px 0}#gdPn .gx{font-size:13px;color:var(--tx);margin-bottom:6px}
+.gdots{display:flex;gap:4px;margin:4px 0 6px;flex-wrap:wrap}.gdots i{width:22px;height:6px;border-radius:3px;background:var(--bd);cursor:pointer}.gdots i.d{background:var(--ok)}.gdots i.c{background:var(--ac)}
+.hl{outline:3px solid #ffb300!important;outline-offset:2px;animation:hlp 1s ease-in-out 4}@keyframes hlp{50%{outline-color:transparent}}
+.tabs2{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.tabs2 button.on{font-weight:600}
+.pane2{display:none}.pane2.on{display:block}.pane2 details{border:0;padding:0}.pane2 details>summary{display:none}.pane2 .sect{border-top:1px solid var(--bd);padding-top:8px;margin-top:8px}.pane2 .sect:first-child{border:0;margin:0;padding:0}
+.viva details{border:1px solid var(--bd);border-radius:8px;padding:6px 10px;margin:6px 0}.viva summary{display:block!important;font-weight:600}
+#resSum:empty{display:none}
+@media(max-width:1000px){
+ #ws{display:flex;flex-direction:column;height:auto;min-height:0;padding:8px}
+ #wsL{display:contents}#wsR{overflow:visible;order:2;padding:0}
+ #ws #vw{order:1;height:min(52vh,420px)!important;min-height:300px!important}
+ #wsL>.pn{order:3}
+ .two2{grid-template-columns:1fr}#wsB{padding:0 8px 12px}
+}
+@media(max-width:420px){#insGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ins{padding:6px}}
+`;
+const st=el('style');st.textContent=css;document.head.appendChild(st);
+/* ---------- restructure ---------- */
+const hdr=document.querySelector('header'),grid=document.querySelector('.grid'),vw=$('vw');
+if(!grid||!vw)return;
+document.documentElement.style.setProperty('--hh',(hdr?hdr.offsetHeight+1:72)+'px');
+const lc=grid.children[0],rc=grid.children[1],title=p=>{const h=p.querySelector(':scope > h2');return h?h.textContent.trim():''};
+const wide=[];document.querySelectorAll('.wide').forEach(w=>{[...w.children].forEach(c=>{if(c.classList.contains('two'))[...c.children].forEach(k=>wide.push(k));else wide.push(c)})});
+const doc=$('doc'),ws=el('div'),wsL=el('div'),wsR=el('div'),wsB=el('div');ws.id='ws';wsL.id='wsL';wsR.id='wsR';wsB.id='wsB';ws.append(wsL,wsR);
+const below=[],obs=[],graphs=[],props=[],stations=[];let sampPn=null,dashPn=null;
+[...lc.children].forEach(c=>{if(c===vw)return;if(c.querySelector('#last'))c.classList.add('lastp');else below.push(c)});
+wide.forEach(p=>{if(p===doc)return;const t=title(p);
+ if(/^graphs|engineering graphs/i.test(t))graphs.push(p);
+ else if(/sample calc/i.test(t))sampPn=p;
+ else if(/^observations?|needle board readings|coefficients of the orifice|report values|orifice summary|enter your own readings/i.test(t))obs.push(p);
+ else props.push(p)});
+[...rc.children].forEach(c=>{if(c.querySelector('#dash'))dashPn=c});
+wsL.appendChild(vw);[...lc.children].forEach(c=>{if(c.classList&&c.classList.contains('lastp'))wsL.appendChild(c)});
+obs.forEach(p=>wsL.appendChild(p));
+/* instrument panel and guide */
+const gdPn=el('div','pn mode');gdPn.id='gdPn';const insPn=el('div','pn');insPn.id='insPn';
+wsR.append(gdPn,insPn);[...rc.children].forEach(c=>{if(c!==dashPn)wsR.appendChild(c)});
+/* below the workspace */
+const resPn=el('div','pn');resPn.id='resPn';resPn.innerHTML='<h2>Calculated results and summary</h2><div class="kv" id="resSum"></div>';
+const two=el('div','two2');if(dashPn){two.appendChild(dashPn)}
+const notePn=el('div','pn');notePn.id='notePn';notePn.innerHTML='<h2>Notes on the data</h2>';const valid=$('valid');if(valid)notePn.appendChild(valid);
+wsB.appendChild(resPn);if(dashPn)wsB.appendChild(dashPn);graphs.forEach(p=>wsB.appendChild(p));wsB.appendChild(notePn);below.forEach(p=>wsB.appendChild(p));props.forEach(p=>wsB.appendChild(p));
+const info=el('div','pn');info.id='infoPn';info.innerHTML='<h2>Theory, procedure and notes</h2><div class="tabs2" id="tabs2"></div><div id="panes2"></div>';wsB.appendChild(info);
+grid.replaceWith(ws);document.querySelectorAll('.wide').forEach(w=>w.remove());ws.after(wsB);
+/* ---------- instruments ---------- */
+const W=[];
+function head(t){return'<div class="it">'+t+'</div>'}
+function mkBtns(box,btns){if(!btns||!btns.length)return;const row=el('div','ib');btns.forEach(b=>{const x=el('button',b[2]||'',b[0]==='@'?'':b[0]);x.type='button';x.onclick=()=>click(b[1]);row.appendChild(x);if(b[0]==='@')W.push({upd(){const r=$(b[1]);if(r)x.textContent=r.textContent.trim().slice(0,28)}})});box.appendChild(row)}
+function stopwatch(c){const b=el('div','ins');b.innerHTML=head(c.title||'Stopwatch');const s=sv('svg',{viewBox:'0 0 120 120'});s.appendChild(sv('circle',{cx:60,cy:60,r:54,fill:'#fff',stroke:'#456','stroke-width':3}));for(let i=0;i<60;i++){const a=i*6*Math.PI/180,l=i%5?3:7;s.appendChild(sv('line',{x1:60+Math.sin(a)*(52-l),y1:60-Math.cos(a)*(52-l),x2:60+Math.sin(a)*52,y2:60-Math.cos(a)*52,stroke:'#345','stroke-width':i%5?1:2}))}
+ for(let i=0;i<12;i++){const a=i*30*Math.PI/180,t=sv('text',{x:60+Math.sin(a)*37,y:60-Math.cos(a)*37+4,'text-anchor':'middle','font-size':10,fill:'#234'});t.textContent=i*5;s.appendChild(t)}
+ const h=sv('line',{x1:60,y1:60,x2:60,y2:14,stroke:'#d32f2f','stroke-width':2.5,'stroke-linecap':'round'});s.append(h,sv('circle',{cx:60,cy:60,r:4,fill:'#d32f2f'}));b.appendChild(s);const l=el('div','lcd','0.00 s');b.appendChild(l);mkBtns(b,c.btns);
+ W.push({upd(){const t=getn(c);if(!isFinite(t))return;const a=(t%60)*6*Math.PI/180;h.setAttribute('x2',60+Math.sin(a)*46);h.setAttribute('y2',60-Math.cos(a)*46);l.textContent=t.toFixed(2)+' s'}});return b}
+function dial(c){const b=el('div','ins');b.innerHTML=head(c.title);const s=sv('svg',{viewBox:'0 0 160 120'}),cx=80,cy=76,r=58,mn=c.min||0;let mx=c.max;const g=sv('g',{});s.appendChild(g);const nd=sv('line',{x1:cx,y1:cy,x2:cx,y2:cy-r+8,stroke:'#d32f2f','stroke-width':3,'stroke-linecap':'round'});s.append(nd,sv('circle',{cx,cy,r:5,fill:'#d32f2f'}));b.appendChild(s);const l=el('div','lcd','—');b.appendChild(l);if(c.sub)b.appendChild(el('div','sb',c.sub));mkBtns(b,c.btns);
+ const pt=(f,rr)=>{const a=(-120+240*f)*Math.PI/180;return[cx+Math.sin(a)*rr,cy-Math.cos(a)*rr]};
+ const arc=(f1,f2,rr,col,w)=>{const p1=pt(f1,rr),p2=pt(f2,rr),big=(f2-f1)*240>180?1:0;return sv('path',{d:'M'+p1[0]+' '+p1[1]+' A'+rr+' '+rr+' 0 '+big+' 1 '+p2[0]+' '+p2[1],fill:'none',stroke:col,'stroke-width':w})};
+ function build(){g.innerHTML='';g.appendChild(arc(0,1,r,'#cbd5e0',9));(c.zones||[]).forEach(z=>g.appendChild(arc((Math.min(z[0],mx)-mn)/(mx-mn),(Math.min(z[1],mx)-mn)/(mx-mn),r,z[2],9)));for(let i=0;i<=10;i++){const f=i/10,p1=pt(f,r+7),p2=pt(f,r-(i%2?3:10));g.appendChild(sv('line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],stroke:'#345','stroke-width':i%2?1:1.6}));if(i%2===0){const q=pt(f,r-20),t=sv('text',{x:q[0],y:q[1]+3,'text-anchor':'middle','font-size':9,fill:'#234'});t.textContent=fmt(mn+f*(mx-mn));g.appendChild(t)}}const u=sv('text',{x:cx,y:cy+30,'text-anchor':'middle','font-size':10,fill:'#456'});u.textContent=c.unit||'';g.appendChild(u)}
+ build();W.push({upd(){let v=getn(c);if(!isFinite(v)){l.textContent='—';return}if(v>mx){mx=nice(v*1.05);build()}const f=Math.max(0,Math.min(1,(v-mn)/(mx-mn))),p=pt(f,r-8);nd.setAttribute('x2',p[0]);nd.setAttribute('y2',p[1]);l.textContent=fmt(v,c.dec)+' '+(c.unit||'')}});return b}
+function vertical(c){const b=el('div','ins tall'+(c.full?' full':''));b.innerHTML=head(c.title);const s=sv('svg',{viewBox:'0 0 110 200'}),x0=22,x1=56,y0=12,y1=176,cyl=c.kind==='cyl';let mx=c.max;const g=sv('g',{});s.appendChild(g);
+ const body=sv('rect',{x:x0,y:y0,width:x1-x0,height:y1-y0,fill:'#fff',stroke:'#456','stroke-width':2,rx:3}),lq=sv('rect',{x:x0+1.5,y:y1,width:x1-x0-3,height:0,fill:cyl?'#4fb3ff':'#9ec9f5',opacity:.9}),pr=sv('g',{}),ptr=sv('path',{d:'M0 0 L10 -5 L10 5 Z',fill:'#d32f2f'}),pl=sv('line',{x1:x0,y1:0,x2:x1+6,y2:0,stroke:'#d32f2f','stroke-width':1.5});pr.append(pl,ptr);ptr.setAttribute('transform','translate('+(x1+8)+',0)');
+ s.append(lq,body,g,pr);b.appendChild(s);const l=el('div','lcd','—');b.appendChild(l);mkBtns(b,c.btns);
+ function build(){g.innerHTML='';const n=Math.round(mx/c.step);for(let i=0;i<=n;i++){const y=y1-(y1-y0)*i/n,maj=n<=12||i%2===0;g.appendChild(sv('line',{x1:x1,y1:y,x2:x1+(maj?9:5),y2:y,stroke:'#345','stroke-width':maj?1.4:.8}));if(maj){const t=sv('text',{x:x1+12,y:y+3,'font-size':9,fill:'#234'});t.textContent=fmt(i*c.step);g.appendChild(t)}}const u=sv('text',{x:x0,y:192,'font-size':10,fill:'#456'});u.textContent=c.unit;g.appendChild(u)}
+ build();W.push({upd(){let v=getn(c);if(!isFinite(v)){l.textContent='—';return}if(v>mx){mx=Math.ceil(v*1.05/c.step)*c.step;build()}const f=Math.max(0,Math.min(1,v/mx)),y=y1-(y1-y0)*f;lq.setAttribute('y',y);lq.setAttribute('height',y1-y);pr.setAttribute('transform','translate(0,'+y+')');pr.style.display=cyl?'none':'';l.textContent=fmt(v,c.dec)+' '+c.unit}});return b}
+function digital(c){const b=el('div','ins'+(c.full?' full':''));b.innerHTML=head(c.title);const d=el('div','dig','—');b.appendChild(d);if(c.sub)b.appendChild(el('div','sb',c.sub));mkBtns(b,c.btns);W.push({upd(){d.textContent=gets(c)||'—'}});return b}
+function toggles(c){const b=el('div','ins full');b.innerHTML=head(c.title);mkBtns(b,c.btns);return b}
+const MK={stopwatch,dial,cyl:c=>vertical(Object.assign({kind:'cyl'},c)),scale:c=>vertical(Object.assign({kind:'scale'},c)),digital,toggles};
+insPn.innerHTML='<h2>Instruments</h2>';const ig=el('div');ig.id='insGrid';insPn.appendChild(ig);
+(CFG.ins||[]).forEach(c=>{try{ig.appendChild(MK[c.type](c))}catch(e){console.error(e)}});
+/* ---------- guided steps ---------- */
+const G=CFG.guide||[];let gi=0;const done=new Set();
+function gRender(){const s=G[gi];gdPn.innerHTML='<h2>Guided experiment <span class="chip rep">Step '+(gi+1)+' of '+G.length+'</span></h2><div class="gdots">'+G.map((_,i)=>'<i data-i="'+i+'" class="'+(i===gi?'c':done.has(i)?'d':'')+'" title="'+G[i].t+'"></i>').join('')+'</div><div class="gt">'+s.t+'</div><div class="gx">'+s.x+'</div><div class="row"><button id="gdB">Back</button><button id="gdS">Show me where</button><button id="gdN">'+(gi===G.length-1?'Restart':'Next step')+'</button></div>';
+ gdPn.querySelectorAll('.gdots i').forEach(i=>i.onclick=()=>{gi=+i.dataset.i;gRender()});$('gdB').onclick=()=>{gi=Math.max(0,gi-1);gRender()};$('gdN').onclick=()=>{done.add(gi);gi=gi===G.length-1?0:gi+1;if(gi===0)done.clear();gRender()};$('gdS').onclick=()=>show(s.show||s.on||[])}
+function show(ids){ids.forEach((id,k)=>{const e=$(id);if(!e)return;const t=e.closest('.row')||e;t.classList.add('hl');if(k===0)(e.closest('.pn')||e).scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(()=>t.classList.remove('hl'),4200)})}
+if(G.length){gRender();G.forEach((s,i)=>(s.on||[]).forEach(id=>{const e=$(id);if(!e)return;const f=()=>{if(gi===i){done.add(i);if(gi<G.length-1){gi++;gRender()}}};e.addEventListener('click',f);if(e.tagName==='SELECT'||e.tagName==='INPUT')e.addEventListener('change',f)}))}
+/* ---------- information tabs ---------- */
+const TABS=[['Objective and apparatus',/objective|title and|apparatus|specification/i],['Theory',/theory|equation|governing|different coefficients|significance|visuali[sz]ation|dye|model/i],['Procedure',/procedure/i],['Sample calculations',null],['Discussion',/discussion|possible causes|validation/i],['Conclusion',/conclusion/i],['Precautions',/precaution|assumption|limitation/i],['Data sets',/data layers|observation tables/i],['Viva questions',null]];
+const panes=$('panes2'),tb=$('tabs2'),dets=doc?[...doc.querySelectorAll(':scope > details')]:[],used=new Set(),X=CFG.extra||{};
+TABS.forEach((T,i)=>{const p=el('div','pane2');p.dataset.i=i;panes.appendChild(p);const b=el('button',i===0?'on':'',T[0]);b.type='button';b.onclick=()=>{tb.querySelectorAll('button').forEach((x,k)=>x.classList.toggle('on',k===i));panes.querySelectorAll('.pane2').forEach((x,k)=>x.classList.toggle('on',k===i))};tb.appendChild(b);if(i===0)p.classList.add('on');
+ if(T[1])dets.forEach(d=>{if(used.has(d))return;const s=d.querySelector('summary');if(s&&T[1].test(s.textContent)){used.add(d);d.open=true;const sec=el('div','sect','<h3>'+s.textContent+'</h3>');while(d.children.length>1)sec.appendChild(d.children[1]);p.appendChild(sec)}})});
+const pane=n=>panes.children[n];
+const sp=pane(3);if(sampPn){const s=sampPn.querySelector('#samp');if(s)sp.appendChild(s)}else if(X.samp)sp.innerHTML=X.samp;
+[[4,X.disc],[5,X.concl],[6,X.prec],[2,X.proc]].forEach(a=>{if(a[1]&&!pane(a[0]).children.length)pane(a[0]).innerHTML=a[1]});
+dets.forEach(d=>{if(!used.has(d)){const s=d.querySelector('summary');const sec=el('div','sect','<h3>'+(s?s.textContent:'')+'</h3>');while(d.children.length>1)sec.appendChild(d.children[1]);pane(6).appendChild(sec)}});
+if(doc)doc.remove();
+const vv=pane(8);vv.className+=' viva';vv.innerHTML='<p class="sub">Test your understanding. Click a question to see the answer.</p>'+(CFG.viva||[]).map(q=>'<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>').join('');
+TABS.forEach((T,i)=>{if(!pane(i).children.length)tb.children[i].style.display='none'});
+/* ---------- live refresh ---------- */
+let lastStats='';function tick(){W.forEach(w=>{try{w.upd()}catch(e){}});const s=$('stats');if(s&&s.innerHTML!==lastStats){lastStats=s.innerHTML;$('resSum').innerHTML=lastStats}const v=$('valid');notePn.style.display=v&&v.textContent.trim()?'':'none'}
+tick();setInterval(tick,200);window.__wsReady=true;
+})();
+
+</script><!--/WS-->
+</body></html>

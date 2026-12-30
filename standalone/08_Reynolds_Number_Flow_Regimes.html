@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Osborne Reynolds Experiment (Experiment 08)</title>
+<style>
+:root{--bg:#eef2f6;--pn:#fff;--tx:#14202e;--mu:#586879;--bd:#cbd5e0;--ac:#0b6bcb;--bad:#c62828;--ok:#0a8a4a;--wn:#b26a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141b;--pn:#16202b;--tx:#e6edf5;--mu:#8fa1b3;--bd:#27384a;--ac:#4aa3ff;--bad:#ff7b7b;--ok:#3ecf8e;--wn:#ffb74d}}
+:root[data-theme="dark"]{--bg:#0e141b;--pn:#16202b;--tx:#e6edf5;--mu:#8fa1b3;--bd:#27384a;--ac:#4aa3ff;--bad:#ff7b7b;--ok:#3ecf8e;--wn:#ffb74d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+header{padding:10px 16px;background:var(--pn);border-bottom:1px solid var(--bd)}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:0 0 8px}h3{font-size:13px;margin:12px 0 4px}
+.sub{color:var(--mu);font-size:12px;margin-top:4px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:12px;padding:12px}
+@media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+.pn{background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px;min-width:0}
+.grid .pn:last-child{margin-bottom:0}
+.wide{padding:0 12px 12px}
+#vw{position:relative;height:min(68vh,620px);min-height:400px;border-radius:10px;overflow:hidden;border:1px solid var(--bd);margin-bottom:12px}
+#c3{width:100%;height:100%;display:block}
+@media(max-width:700px){#vw{height:min(56vh,480px)!important;min-height:340px!important}}
+#views{position:absolute;top:8px;left:8px;display:flex;gap:4px;flex-wrap:wrap;max-width:78%}
+#hud{position:absolute;right:8px;bottom:8px;background:rgba(20,32,46,.86);color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-variant-numeric:tabular-nums;min-width:170px}
+#hud div{display:flex;justify-content:space-between;gap:12px}#hud b{font-size:13px}
+button,select,input{font:inherit;color:var(--tx)}
+button{background:var(--pn);border:1px solid var(--bd);border-radius:6px;padding:5px 9px;cursor:pointer}
+button:hover{border-color:var(--ac)}button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:disabled{opacity:.45;cursor:default}
+#views button{background:rgba(20,32,46,.82);color:#fff;border-color:transparent;font-size:12px}
+.row{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.row label.l{flex:1 1 100%;font-size:12px;color:var(--mu);display:flex;justify-content:space-between;align-items:center;gap:6px}
+input[type=range]{width:100%}
+select,input[type=number]{background:var(--pn);border:1px solid var(--bd);border-radius:6px;padding:4px 6px;width:100%}
+.chk{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}.chk label{display:flex;gap:4px;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border-bottom:1px solid var(--bd);padding:4px 6px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--mu);font-weight:600}
+.sc{overflow-x:auto}.dash td:last-child{font-weight:600}
+tr.sel td{background:rgba(11,107,203,.12)}tbody.pick tr{cursor:pointer}.seg{display:flex;gap:6px}.seg button{flex:1;padding:8px 6px}.seg button.on{font-weight:600}.mode{border-left:3px solid var(--ac);padding-left:10px}
+td input{width:74px;padding:2px 4px}td input.ed{border-color:var(--wn)}
+.chw{position:relative;height:340px}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--bd);border-radius:20px;padding:1px 8px;color:var(--mu);margin-right:4px}
+.chip{display:inline-block;font-size:11px;border-radius:20px;padding:0 7px;border:1px solid var(--bd);color:var(--mu);margin-left:4px;white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--bad);border-color:var(--bad)}.chip.asm{color:var(--wn);border-color:var(--wn)}.chip.rep{color:var(--ac);border-color:var(--ac)}
+#msg{font-size:12.5px;margin-top:6px;min-height:18px;color:var(--wn)}
+.note{background:rgba(255,170,0,.12);border:1px solid rgba(255,170,0,.5);border-radius:8px;padding:6px 10px;font-size:12.5px;margin:6px 0}
+.bad{background:rgba(198,40,40,.1);border:1px solid rgba(198,40,40,.5);border-radius:8px;padding:6px 10px;font-size:12.5px;margin:6px 0}
+.okbox{background:rgba(10,138,74,.1);border:1px solid rgba(10,138,74,.45);border-radius:8px;padding:6px 10px;font-size:12.5px;margin:6px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px}
+.kv div{border:1px solid var(--bd);border-radius:8px;padding:6px 8px}.kv span{display:block;font-size:11px;color:var(--mu)}.kv b{font-size:13px;font-variant-numeric:tabular-nums}
+#doc p,#doc li{max-width:95ch}.eq{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:rgba(128,140,155,.12);border-radius:6px;padding:4px 8px;display:block;margin:4px 0;overflow-x:auto}
+details{border-top:1px solid var(--bd);padding:6px 0}summary{cursor:pointer;font-weight:600}
+.wr td,.wr th{white-space:normal}.wr td:not(:first-child){text-align:left}.wr input[type=number]{width:96px}
+#hnote{position:absolute;left:8px;bottom:8px;background:rgba(20,32,46,.78);color:#dfe8f1;border-radius:6px;padding:3px 8px;font-size:11px}
+</style></head><body>
+<header><h1>Osborne Reynolds Experiment — Laminar, Transitional and Turbulent Flow</h1>
+<div class="sub"><span class="tag">Experiment 08</span><span class="tag">Fluid Mechanics Laboratory</span><span class="tag">Re = ρ v D / μ = v D / ν</span><span class="tag">Re &lt; 2300 laminar · 2300–4000 transitional · &gt; 4000 turbulent (guideline)</span><span class="tag" id="runtag">Run time 0.00 s</span></div></header>
+
+<div class="grid"><div>
+<div id="vw"><canvas id="c3"></canvas>
+<div id="views"><button data-v="ov">Overview</button><button data-v="tube">Test tube</button><button data-v="inlet">Dye injection</button><button data-v="outlet">Outlet and valve</button><button data-v="coll">Collection</button><button data-v="bench">Bench and pump</button><button data-v="top">Plan view</button></div>
+<div id="hud"><div><span>Flow rate Q</span><b id="hQ"></b></div><div><span>Velocity v</span><b id="hV"></b></div><div><span>Reynolds number</span><b id="hRe"></b></div><div><span>Flow</span><b id="hS"></b></div><div><span>Dye dispersion</span><b id="hM"></b></div></div>
+<div id="hnote">Dye filament: simplified illustrative model, not CFD</div></div>
+<div class="pn"><h2>Flow condition</h2><div id="last" class="sub"></div></div>
+</div><div>
+<div class="pn mode"><h2>Flow</h2>
+<div class="row"><button id="bpump" class="on">Pump: running</button><button id="bpause">Pause</button><button id="breset">Reset experiment</button></div>
+<div class="row"><label class="l"><span>Flow rate set by the flow control valve</span><b id="qv"></b></label><input id="qsl" type="range" min="0" max="100" step="0.1"></div>
+<div class="row"><label class="l"><span>Flow rate Q (mL/s)</span></label><input id="iQ" type="number" min="0" max="100" step="0.1"><label class="l"><span>Target Reynolds number</span></label><input id="iRe" type="number" min="0" max="12000" step="10"></div>
+<div class="row"><label class="l"><span>Flow regime to demonstrate (sets the flow rate for the pipe and water temperature below)</span></label><div class="seg"><button id="bLam">Laminar</button><button id="bTra">Transitional</button><button id="bTur">Turbulent</button></div></div>
+<div class="row"><label class="l"><span>Report runs (V and t of the report, D = 10 mm)</span></label><div class="row" id="trb" style="margin:0"></div></div></div>
+<div class="pn mode"><h2>Test tube and water</h2>
+<div class="row"><label class="l"><span>Pipe diameter D (mm)</span></label><input id="iD" type="number" min="6" max="20" step="0.1"><label class="l"><span>Water temperature (°C)</span><b id="tv"></b></label><input id="tsl" type="range" min="0" max="60" step="0.5"></div>
+<div class="sub" id="wnote"></div></div>
+<div class="pn mode"><h2>Dye injection</h2>
+<div class="row"><button id="bdye" class="on">Dye valve: open</button><button id="bfill">Refill dye reservoir</button></div>
+<div class="row"><label class="l"><span>Dye injection rate</span><b id="dv"></b></label><input id="dsl" type="range" min="1" max="30" step="0.5"></div>
+<div class="row"><label class="l"><span>Dye animation speed (visual only)</span></label><select id="dspd"><option value="1">Real time</option><option value="0.5">Half speed</option><option value="0.25">Quarter speed</option></select></div></div>
+<div class="pn mode"><h2>Flow measurement</h2>
+<div class="row"><label class="l"><span>Collection ends</span></label><select id="cmode"><option value="time">After a set time</option><option value="vol">At a set volume</option><option value="manual">When I stop it</option></select></div>
+<div class="row"><label class="l"><span>Time t (s)</span></label><input id="ctime" type="number" min="1" max="120" step="0.5" value="10"><label class="l"><span>Volume (mL)</span></label><input id="cvol" type="number" min="10" max="1000" step="10" value="500"></div>
+<div class="row"><button id="bcol">Start collection</button><button id="bcrec">Record reading</button><button id="bcemp">Empty cylinder</button></div>
+<div class="kv" id="swk"></div></div>
+<div class="pn"><h2>Display</h2>
+<div class="chk"><label><input type="checkbox" id="chkLab" checked>Labels</label><label><input type="checkbox" id="chkVX" checked>Tube radius drawn ×3</label><label><input type="checkbox" id="chkFl" checked>Water circulation</label></div>
+<div class="row"><label class="l"><span>Data set shown in tables and graphs</span></label><select id="dsSel"><option value="orig">Original report data (locked)</option><option value="work">Student experimental data (editable)</option><option value="sess">Live virtual experiment data</option></select></div>
+<div class="row"><button id="bload">Set bench to selected row</button></div></div>
+<div class="pn"><h2>Live dashboard</h2><div class="sc"><table class="dash"><tbody id="dash"></tbody></table></div><div id="msg"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn"><h2>Graphs</h2><div class="row" id="tabs"></div><div class="chw"><canvas id="ch"></canvas></div><div class="sc" id="cmpTxt"></div></div></div>
+
+<div class="wide"><div class="pn"><h2>Observations</h2>
+<div class="sub" id="dsName"></div>
+<h3>Flow measurement</h3>
+<div class="sc"><table><thead id="thA"></thead><tbody id="tbA" class="pick"></tbody></table></div><div class="row" id="toolA"></div>
+<h3>Reynolds number and flow regime</h3>
+<div class="sc"><table><thead id="thB"></thead><tbody id="tbB" class="pick"></tbody></table></div>
+<div class="kv" id="stats"></div>
+<div id="valid"></div></div></div>
+
+<div class="wide"><div class="two">
+<div class="pn wr"><h2>Parameters</h2><div class="sc"><table><tbody id="par"></tbody></table></div><div id="pmsg" style="font-size:12px;color:var(--bad)"></div></div>
+<div class="pn wr"><h2>Sample calculations (original readings)</h2><div id="samp"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn wr"><h2>Properties of water</h2><div class="sub">Density and dynamic viscosity of liquid water at atmospheric pressure (tabulated values, interpolated between the points). The kinematic viscosity ν = μ / ρ used in Re changes by a factor of about 4 between 0 °C and 60 °C.</div><div class="sc"><table><thead id="wth"></thead><tbody id="wtb"></tbody></table></div></div></div>
+
+<div class="wide"><div class="pn" id="doc"><h2>Technical report</h2>
+<details open><summary>Title and objective</summary><p>Experiment 08: to observe laminar, transitional and turbulent flow of water in a glass pipe by injecting a thin filament of dye (the Osborne Reynolds experiment), to measure the flow rate, and to calculate the Reynolds number for each flow condition and relate it to the pattern of the dye.</p></details>
+<details><summary>Apparatus and specifications</summary><ul>
+<li>F1-20 Osborne Reynolds apparatus on a hydraulic bench: a constant-head reservoir with glass marbles at its base (to calm the inflow) and an overflow pipe, a bell-mouth entry, a horizontal glass test tube, a dye reservoir with a control valve and an injection needle on the axis of the tube, an outlet pipe with a flow control valve, a measuring cylinder, a stopwatch and a collection tank that returns the water to the sump.</li>
+<li>Specifications of the report: test pipe diameter D = 0.01 m, length L = 700 mm, area A = 7.854×10⁻⁵ m², dye reservoir capacity 0.45 L, collection time 10 s, g = 9.81 m/s².</li>
+<li>The water temperature is not recorded in the report. The water properties used by the virtual bench are tabulated values for the temperature set on the bench; the volume of the tank, the pump delivery, the diameter of the needle and the size of the measuring cylinder are assumed and are listed in the parameter table.</li></ul></details>
+<details><summary>Theory and governing equations</summary>
+<p><b>Flow rate, velocity and area.</b></p>
+<span class="eq">Q = V / t          A = π D² / 4          v = Q / A</span>
+<p><b>Reynolds number.</b> It is the ratio of inertial to viscous forces and, for a pipe, is formed with the mean velocity and the diameter:</p>
+<span class="eq">Re = ρ v D / μ = v D / ν          ν = μ / ρ          Re = 4 Q / ( π D ν )</span>
+<p><b>Classification (guideline).</b> The limits below are conventional approximate values for flow in a round pipe, not universal boundaries. The critical Reynolds number depends on the disturbances at the entry, the roughness of the wall and the vibration of the apparatus.</p>
+<ul><li>Re &lt; 2300: laminar. The dye forms a thin straight filament and the layers of water slide over one another with little mixing.</li><li>2300 ≤ Re ≤ 4000: transitional. The flow alternates between laminar and turbulent; the filament oscillates and bursts of turbulence (puffs) appear intermittently.</li><li>Re &gt; 4000: turbulent. The dye spreads rapidly across the pipe because of irregular eddies.</li></ul>
+<p><b>Velocity profile and entrance length.</b> In fully developed laminar flow the velocity is parabolic, u = 2 v ( 1 − r² / R² ), so the dye on the axis travels at twice the mean velocity. The turbulent profile is flatter (about u = 1.22 v ( 1 − r / R )<sup>1/7</sup>). The flow becomes fully developed after an entrance length of about 0.06 Re D (laminar) or 4.4 Re<sup>1/6</sup> D (turbulent); for the first reading of the report the laminar value is about 0.5 m of the 0.7 m tube.</p>
+<p><b>Water properties.</b> The kinematic viscosity falls strongly as the water warms, so the same velocity gives a larger Reynolds number in warm water. The values used here are tabulated for water at atmospheric pressure and are interpolated for any temperature between 0 and 60 °C.</p></details>
+<details><summary>Dye visualisation model</summary>
+<p>The dye is drawn as a cloud of thousands of marker particles released on the axis of the tube from the needle and carried by the flow. The model is a simplified, illustrative one and is not validated CFD.</p>
+<ul><li>Particles move with the local mean velocity of the profile (parabolic for laminar, 1/7 power law for turbulent flow), so the filament thins and straightens with the flow.</li><li>Laminar (Re &lt; 2300): no lateral motion; the filament stays thin and straight.</li><li>Transitional: the filament oscillates sideways as a travelling wave, and puffs of turbulence are created at random at the inlet at a rate that grows with Re. Inside a puff the dye is mixed partially.</li><li>Turbulent (Re &gt; 4000): a moving field of eddies and a random walk with the eddy diffusivity ε ≈ 0.067 u* R (u* = v √(f/8), f = 0.316 Re<sup>−0.25</sup>) spread the dye over the section of the pipe.</li><li>The dye dispersion shown on the bench is the root mean square radius of the particles near the outlet divided by the radius of the pipe.</li></ul>
+<p>The tube is drawn with its radius three times larger than the true value so that the dye can be seen; the check box in the display panel gives the true scale. The animation speed can be slowed down for the fast flows.</p></details>
+<details><summary>Experimental procedure</summary><ol>
+<li>Start the pump and fill the constant-head tank up to the overflow pipe.</li>
+<li>Open the dye valve and open the flow control valve a little. Wait until the filament of dye runs steadily through the tube.</li>
+<li>Collect the water in the measuring cylinder for a fixed time (10 s in the report), then read the volume V.</li>
+<li>Calculate Q = V / t, the velocity v = Q / A and the Reynolds number from the water temperature. Note whether the dye filament is straight, oscillating or mixed.</li>
+<li>Increase the flow in steps with the flow control valve and repeat. Take readings close to Re = 2300 and 4000 to see the transition.</li>
+<li>Close the valve, stop the pump and empty the cylinder. Record each observation in the table of the report.</li></ol></details>
+<details><summary>Results and discussion</summary><div id="disc"></div></details>
+<details><summary>Conclusion</summary><p>The flow in the tube is laminar at low Reynolds numbers, with a straight and stable dye filament, and becomes turbulent at high Reynolds numbers, where the dye is mixed across the section; between the two lies a transitional range in which the flow is unsteady. In the report the first reading (Re about 850) is laminar and the three others (Re about 4700 to 6900) are turbulent, in agreement with the dye observations. No reading of the report lies in the transitional range; the virtual bench allows the range between 2300 and 4000 to be explored.</p></details>
+<details><summary>Precautions and limitations</summary><ul>
+<li>Keep the tank at constant head and wait until the flow is steady before each reading; avoid vibration of the apparatus and disturbance of the water in the tank.</li>
+<li>Read the volume at eye level at the bottom of the meniscus, and start and stop the collection with the stopwatch together.</li>
+<li>Note the temperature of the water, since the viscosity depends on it.</li>
+<li>The limits 2300 and 4000 are guidelines. A pipe with a very quiet inlet can stay laminar to a much higher Re, and a disturbed inlet can become turbulent below 2300.</li>
+<li>The dye model is illustrative. It reproduces the qualitative appearance of the three regimes and the trend of the dye dispersion with Re, not the structure of real turbulence; the velocity profile is taken as fully developed along the whole tube.</li>
+<li>The diameter, the water temperature and the flow rate of the virtual bench can be set freely within the ranges given; the pump, tank and cylinder sizes are assumed values.</li></ul></details>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+/*PHYS-START*/
+const PI=Math.PI,clampN=(v,a,b)=>Math.min(b,Math.max(a,v)),sm=(a,b,x)=>{const t=clampN((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+/* water properties, 0 to 60 degC: density (kg/m3) and dynamic viscosity (mPa s), linear in rho and in ln(mu) between the table points */
+const WT=[[0,999.84,1.7921],[5,999.97,1.5182],[10,999.70,1.3059],[15,999.10,1.1375],[20,998.21,1.0016],[25,997.05,.8900],[30,995.65,.7972],[35,994.03,.7194],[40,992.22,.6527],[45,990.21,.5958],[50,988.04,.5465],[55,985.69,.5040],[60,983.20,.4665]];
+function props(T){T=clampN(T,0,60);let i=Math.min(WT.length-2,Math.floor(T/5));const a=WT[i],b=WT[i+1],f=(T-a[0])/5,rho=a[1]+(b[1]-a[1])*f,mu=Math.exp(Math.log(a[2])+(Math.log(b[2])-Math.log(a[2]))*f)*1e-3;return{rho,mu,nu:mu/rho}}
+const areaOf=D=>PI*D*D/4;
+const RE_LAM=2300,RE_TUR=4000;
+function classify(Re){Re=Math.round(Re*1e4)/1e4;return Re<RE_LAM?'laminar':Re<=RE_TUR?'transitional':'turbulent'}
+const reOf=(Q,D,nu)=>4*Q/(PI*D*nu);
+const qOfRe=(Re,D,nu)=>Re*PI*D*nu/4;
+function rowCalc(r){const o={Q:null,v:null,Re:null,reg:null,rho:null,mu:null,nu:null,A:null};if(!(r.D>0))return o;o.A=areaOf(r.D);
+ if(r.nu>0){o.nu=r.nu;o.rho=r.rho||null;o.mu=r.mu||null}else if(r.T!=null&&isFinite(r.T)){const p=props(r.T);o.rho=p.rho;o.mu=p.mu;o.nu=p.nu}
+ if(r.V>0&&r.t>0){o.Q=r.V/r.t;o.v=o.Q/o.A;if(o.nu){o.Re=o.v*r.D/o.nu;o.reg=classify(o.Re)}}return o}
+const lamEntry=(Re,D)=>.06*Re*D,turbEntry=(Re,D)=>4.4*Math.pow(Re,1/6)*D;
+function fricF(Re){if(Re<=0)return 0;const fl=64/Re,ft=.316*Math.pow(Math.max(Re,4000),-.25);return Re<RE_LAM?fl:Re>=RE_TUR?.316*Math.pow(Re,-.25):fl+(ft-fl)*sm(RE_LAM,RE_TUR,Re)}
+/* ---- apparatus ---- */
+const AT_=.045,HT_=.25,PUMPQ=3.5e-4,CYLMAX=1e-3;
+function mkRig(P){return{Q:1e-5,D:.01,T:20,pump:true,hT:HT_,Qe:0,dyeOn:true,dyeRate:10,dyeVol:450,run:0,col:{on:false,t:0,V:0,mode:'time',target:10,tv:5e-4},cyl:0,sumpV:0,msg:'',paused:false}}
+function stepRig(s,dt,P){s.run+=dt;let q=s.Q;
+ if(s.pump)s.Qe=q;else{const f=Math.sqrt(clampN(s.hT/HT_,0,1));s.Qe=s.hT<.003?0:q*f}
+ if(s.pump)s.hT=clampN(s.hT+(PUMPQ-s.Qe)/AT_*dt,0,HT_);else s.hT=Math.max(0,s.hT-s.Qe/AT_*dt);
+ if(s.dyeOn&&s.dyeVol>0&&s.Qe>0){s.dyeVol=Math.max(0,s.dyeVol-s.dyeRate/60*dt)}
+ if(s.col.on){const c=s.col;let dv=s.Qe*dt,room=CYLMAX-s.cyl;if(dv>=room){dv=room;c.on=false;s.msg='The measuring cylinder is full.'}
+  c.V+=dv;s.cyl+=dv;c.t+=dt;
+  if(c.on&&c.mode==='time'&&c.t>=c.target-1e-9){c.t=c.target;c.on=false}
+  if(c.on&&c.mode==='vol'&&c.V>=c.tv){c.on=false}}}
+/* ---- dye model (illustrative) ---- */
+function mkRng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mkDye(N,seed){const rng=mkRng(seed||7),d={N,x:new Float32Array(N),y:new Float32Array(N),z:new Float32Array(N),live:new Uint8Array(N),I:new Float32Array(N),head:0,carry:0,puffs:[],pcar:0,t:0,rng,nLive:0,ph:[],mix:0,mixS:0};
+ for(let m=0;m<4;m++)d.ph.push({p1:rng()*6.283,p2:rng()*6.283,q:(m%2?1:-1)*(1+rng()),w:(.6+.8*rng())*(m%2?1:-1)});return d}
+const gau=r=>(r()+r()+r()-1.5)*2;
+function dyeFlow(F){const R=F.D/2,U=F.U,Re=F.Re,f=fricF(Re),us=U*Math.sqrt(f/8);return{R,U,Re,us,eps:.067*us*R,lp:12*F.D,gam:sm(RE_LAM,RE_TUR,Re)}}
+function localI(d,G,x){const Re=G.Re,D=2*G.R;if(Re>=RE_TUR)return sm(3*D,6*D,x);if(Re<=RE_LAM)return 0;let I=.05*G.gam;const e=.25*G.lp;for(const p of d.puffs){const a=p.x-G.lp/2,b=p.x+G.lp/2;if(x>a-e&&x<b+e){const v=.6*sm(a-e,a+e,x)*(1-sm(b-e,b+e,x));if(v>I)I=v}}return I}
+function waveAmp(Re){return .55*sm(2300,3000,Re)*(1-sm(3600,4300,Re))}
+function waveOff(G,F,x,t){const A=waveAmp(G.Re);if(A<=0)return null;const D=2*G.R,k=2*PI/(10*D),w=k*1.8*G.U,gr=sm(.02,.3,x),ph=k*x-w*t;return{y:A*G.R*.75*gr*Math.sin(ph),z:A*G.R*.75*gr*Math.cos(ph)}}
+function stepDye(d,dt,F){const G=dyeFlow(F),R=G.R,rng=d.rng,L=F.L;d.t+=dt;
+ if(F.Re>RE_LAM&&F.Re<RE_TUR){const lam=.6*Math.pow(G.gam,1.5)*G.U/G.lp;d.pcar+=lam*dt;while(d.pcar>=1){d.pcar-=1;d.puffs.push({x:-G.lp/2})}}
+ for(const p of d.puffs)p.x+=.9*G.U*dt;d.puffs=d.puffs.filter(p=>p.x-G.lp/2<L);
+ if(F.dyeOn&&F.U>0){d.carry+=F.dens*2*G.U*dt;let n=Math.floor(d.carry);d.carry-=n;const a0=F.a0;
+  for(let k=0;k<n&&d.nLive<d.N;k++){let tries=0;while(d.live[d.head]&&tries++<d.N)d.head=(d.head+1)%d.N;if(d.live[d.head])break;const i=d.head;d.head=(d.head+1)%d.N;d.live[i]=1;d.nLive++;d.x[i]=rng()*2*G.U*dt;const ang=rng()*6.2832,rr=a0*Math.sqrt(rng());d.y[i]=rr*Math.cos(ang);d.z[i]=rr*Math.sin(ang)}}
+ const cw=.8*G.U,us=G.us,am=.6*us*Math.sqrt(2/4),sx=2*PI/(3*R),kk=[1,.66,.46,.33].map(v=>v*sx);let sA=0,nA=0;
+ for(let i=0;i<d.N;i++){if(!d.live[i])continue;let x=d.x[i],y=d.y[i],z=d.z[i];const I=localI(d,G,x),r=Math.hypot(y,z),rn=Math.min(1,r/R);
+  let ul=2*G.U*(1-rn*rn),ut=1.2245*G.U*Math.pow(Math.max(1-rn,0),1/7),u=ul+(ut-ul)*I;
+  if(I>.001){let vy=0,vz=0;for(let m=0;m<4;m++){const q=d.ph[m],a=kk[m]*(x-cw*d.t)+q.p1+q.q*z/R+q.w*d.t*us/R*.35,b=kk[m]*(x-cw*d.t)+q.p2+q.q*y/R-q.w*d.t*us/R*.35;vy+=Math.sin(a);vz+=Math.cos(b)}
+   const e=Math.sqrt(2*G.eps*I*dt);y+=I*am*vy*dt+e*gau(rng);z+=I*am*vz*dt+e*gau(rng);u+=I*.2*us*gau(rng);
+   const r2=Math.hypot(y,z),lim=.96*R;if(r2>lim){const s=(lim-(r2-lim))/r2;const sc_=Math.max(s,0);y*=sc_;z*=sc_}}
+  x+=Math.max(u,0)*dt;if(x>=L){d.live[i]=0;d.nLive--;continue}d.x[i]=x;d.y[i]=y;d.z[i]=z;d.I[i]=I;
+  if(x>.8*L){sA+=y*y+z*z;nA++}}
+ if(nA>20){const m=Math.sqrt(sA/nA)/R;d.mix=m;d.mixS=d.mixS?d.mixS+(m-d.mixS)*Math.min(1,dt*1.5):m}else if(!F.dyeOn)d.mixS=d.mixS}
+const DYE_REF=4000;
+function fillPos(d,F,arr){const G=dyeFlow(F),R=G.R,wv=waveAmp(G.Re)>0;for(let i=0;i<d.N;i++){const j=3*i;if(!d.live[i]){arr[j]=0;arr[j+1]=-50;arr[j+2]=0;continue}let y=d.y[i],z=d.z[i];if(wv){const w=waveOff(G,F,d.x[i],d.t),k=1-d.I[i];if(w){y+=w.y*k;z+=w.z*k}}
+  const r=Math.hypot(y,z),lim=.94*R;if(r>lim){y*=lim/r;z*=lim/r}arr[j]=d.x[i];arr[j+1]=y;arr[j+2]=z}}
+/*PHYS-END*/
+
+const $=id=>document.getElementById(id),V3=THREE.Vector3;
+const fx=(x,d)=>(x==null||!isFinite(x))?'—':(+x).toFixed(d);
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':''};
+function sci(x,d){d=d==null?2:d;if(x==null||!isFinite(x)||x===0)return'—';const a=x.toExponential(d).split('e');return a[0]+'×10'+[...String(+a[1])].map(c=>SUP[c]||c).join('')}
+const PAL=['#4aa3ff','#ff9f1c','#2fbf7f','#b57bff','#e0457b'];
+const P={g:9.81,L:.7,needle:.0005,dye:1,nvx:3};
+const NU_REP=1.002e-6;
+/* original report data (never modified). V in m3, t in s, D in m, nu = 1.002e-6 m2/s reproduces the reported Re */
+const ORIG=[[6.70e-5,6.70e-6,.0854,852.3,'Laminar',.1,true],[3.70e-4,3.70e-5,.471,4700.6,'Turbulent',null,false],[4.65e-4,4.65e-5,.592,5908.2,'Turbulent',null,false],[5.43e-4,5.43e-5,.692,6906.2,'Turbulent',null,false]].map(a=>({V:a[0],t:10,tp:a[6],D:.01,T:null,nu:NU_REP,Qr:a[1],vr:a[2],Rer:a[3],rem:a[4],Dh:a[5]}));
+const cp=r=>Object.assign({},r);
+const DS={orig:ORIG,work:ORIG.map(cp),sess:[]};
+const DSN={orig:'Original report data (locked). The columns marked reported are the values printed in the report; the calculated columns are recomputed from the readings.',work:'Student experimental data: an editable copy of the report table. Edited cells are outlined; the reported columns keep the report values.',sess:'Live virtual experiment data: readings recorded from the simulated apparatus. The “reported” columns hold the values set on the bench (flow control, temperature), for comparison with the measured V / t.'};
+let ds='orig',sel=0,S,tab=1,CH=null,DY=null,mixCurve=null;
+const PARS=[['g','Gravitational acceleration','m/s²','rep',9.7,9.9,.01],['L','Length of the test pipe','m','rep',.3,1,.01],['needle','Radius of the dye injection needle','m','asm',.0001,.002,.0001],['dye','Visual density of the dye (relative)','–','asm',.3,3,.1],['nvx','Radial drawing scale of the tube','–','asm',1,6,.5]];
+
+/* ---------- scene ---------- */
+const vw=$('vw'),cv=$('c3'),rd=new THREE.WebGLRenderer({canvas:cv,antialias:true});rd.shadowMap.enabled=true;rd.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xdfe6ec);
+const cam=new THREE.PerspectiveCamera(42,1.5,.02,60),ct=new THREE.OrbitControls(cam,cv);ct.enableDamping=true;ct.minDistance=.12;ct.maxDistance=10;ct.maxPolarAngle=Math.PI/2.02;
+sc.add(new THREE.HemisphereLight(0xffffff,0x778899,.95));
+const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(2,5,3);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);Object.assign(dl.shadow.camera,{left:-5,right:5,top:5,bottom:-5});sc.add(dl);
+const mat=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r==null?.5:r,metalness:m||0});
+const glassM=()=>new THREE.MeshPhongMaterial({color:0xd7ecff,transparent:true,opacity:.18,shininess:100,depthWrite:false,side:THREE.DoubleSide});
+const waterM=()=>new THREE.MeshPhongMaterial({color:0x3f9bff,transparent:true,opacity:.5,shininess:80,depthWrite:false});
+function add(o,p){(p||sc).add(o);return o}
+function box(w,h,d,x,y,z,m,p){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;return add(o,p)}
+function cyl(rt,rb,h,x,y,z,m,p,rx,rz){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,24),m);o.position.set(x,y,z);o.rotation.x=rx||0;o.rotation.z=rz||0;o.castShadow=o.receiveShadow=true;return add(o,p)}
+function ubox(m){const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);return new THREE.Mesh(g,m)}
+const steel=mat(0x9aa5b1,.35,.8),dark=mat(0x39485a,.6,.4),wallM=mat(0xe9edf1,.9),red=mat(0xd32f2f,.5),wood=mat(0x8a6a44,.7),blue=mat(0x1f5fa8,.5,.3),green=mat(0x2e7d32,.5,.4);
+const BT=.75,YT=1.12,TX=-.15,TNW=.3,TNH=.3,TND=.2,TBY=YT-.1;
+box(12,.1,8,0,-.05,-.5,mat(0x8f99a3,.85));box(12,4.4,.1,0,2.2,-3.05,wallM);box(.1,4.4,8,-6,2.2,-.5,wallM);box(.1,4.4,8,6,2.2,-.5,wallM);
+(function(){const c=document.createElement('canvas');c.width=1024;c.height=420;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1024,420);x.fillStyle='#123';x.font='bold 54px sans-serif';x.fillText('Reynolds Experiment',50,120);x.font='34px sans-serif';x.fillText('Re = ρ v D / μ = v D / ν',50,205);x.fillText('Re < 2300  laminar',50,270);x.fillText('2300 – 4000  transitional   > 4000  turbulent',50,335);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.07),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(.4,2.7,-3);sc.add(m)})();
+/* hydraulic bench */
+box(4.8,.06,1,.3,BT-.03,0,wood);[[-2,-.42],[2.6,-.42],[-2,.42],[2.6,.42]].forEach(a=>box(.06,BT-.06,.06,a[0],(BT-.06)/2,a[1],dark));box(4.7,.03,.9,.3,.25,0,dark);
+/* sump, pump and supply */
+const SX=-1.35,SW=.6,SZ=.5,SHt=.4;
+{const g=new THREE.Mesh(new THREE.BoxGeometry(SW,SHt,SZ),glassM());g.position.set(SX,BT+SHt/2,0);g.renderOrder=3;sc.add(g);const e=new THREE.LineSegments(new THREE.EdgesGeometry(g.geometry),new THREE.LineBasicMaterial({color:0x5b6f80}));e.position.copy(g.position);sc.add(e)}
+const sumpW=ubox(waterM());sumpW.position.set(SX,BT+.01,0);sumpW.scale.set(SW-.02,.3,SZ-.02);sc.add(sumpW);box(SW+.04,.02,SZ+.04,SX,BT+.01,0,dark);
+const pumpG=new THREE.Group();pumpG.position.set(-.85,BT+.12,.2);sc.add(pumpG);cyl(.07,.07,.12,0,0,0,blue,pumpG,0,Math.PI/2);cyl(.09,.09,.2,.17,0,0,green,pumpG,0,Math.PI/2);
+const fan=new THREE.Group();fan.position.set(.29,0,0);pumpG.add(fan);for(let k=0;k<6;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.004,.07,.012),steel);b.rotation.x=k*Math.PI/6;fan.add(b)}box(.34,.02,.14,.08,-.095,0,dark,pumpG);
+const pipeM=new THREE.MeshPhongMaterial({color:0xbfe0f5,transparent:true,opacity:.4,depthWrite:false}),FLOWS=[];
+function pipe(pts,r,on,N){const vs=pts.map(a=>new V3(a[0],a[1],a[2])),path=new THREE.CurvePath();for(let i=1;i<vs.length;i++)path.add(new THREE.LineCurve3(vs[i-1],vs[i]));
+ const m=add(new THREE.Mesh(new THREE.TubeGeometry(path,vs.length*10,r,12,false),pipeM));m.renderOrder=2;
+ for(let i=1;i<vs.length-1;i++){const s=add(new THREE.Mesh(new THREE.SphereGeometry(r,12,12),pipeM));s.position.copy(vs[i])}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*3),3));const o=add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.011})));o.frustumCulled=false;
+ FLOWS.push({path,len:path.getLength(),o,N,on,ph:Math.random()});return FLOWS[FLOWS.length-1]}
+/* inlet pipe: pump to the base of the head tank */
+pipe([[-.7,BT+.14,.2],[-.55,BT+.14,.2],[-.55,TBY-.0,.2],[TX-.05,TBY,.2],[TX-.05,TBY+.02,.1]],.014,()=>S&&S.pump,36);
+/* overflow pipe from the tank to the sump */
+pipe([[TX+TNW/2-.02,YT+.15,-.06],[TX+TNW/2+.07,YT+.15,-.06],[TX+TNW/2+.07,BT+.5,-.3],[SX+.2,BT+.5,-.3],[SX+.2,BT+.3,-.2]],.012,()=>S&&S.pump&&S.hT>=HT_-.002,36);
+/* return channel (open trough) from the collection tank to the sump */
+box(1.95,.012,.1,-.03,BT+.006,-.33,dark);box(1.95,.04,.008,-.03,BT+.026,-.38,steel);box(1.95,.04,.008,-.03,BT+.026,-.28,steel);
+pipe([[.9,BT+.03,-.33],[-.2,BT+.03,-.33],[SX+.1,BT+.03,-.33],[SX+.1,BT+.25,-.25]],.01,()=>S&&(S.Qe>0||(S.pump&&S.hT>=HT_-.002)),30);
+/* constant-head reservoir with marbles, weir and overflow */
+{const g=new THREE.Mesh(new THREE.BoxGeometry(TNW,TNH,TND),glassM());g.position.set(TX,TBY+TNH/2,0);g.renderOrder=3;sc.add(g);const e=new THREE.LineSegments(new THREE.EdgesGeometry(g.geometry),new THREE.LineBasicMaterial({color:0x5b6f80}));e.position.copy(g.position);sc.add(e)}
+const tankW=ubox(waterM());tankW.position.set(TX,TBY,0);tankW.scale.set(TNW-.01,TNH*.83,TND-.01);tankW.renderOrder=2;sc.add(tankW);
+{const mm=new THREE.MeshPhongMaterial({color:0x5fb3a1,transparent:true,opacity:.75,shininess:90});for(let i=0;i<46;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.0105,10,8),mm);s.position.set(TX-TNW/2+.03+(i%9)*.0215,TBY+.012+Math.floor(i/9)*.019,-.07+((i*7)%5)*.035);sc.add(s)}}
+box(.012,.12,TND,TX+TNW/2-.06,TBY+.18,0,steel);
+/* support frame */
+[[TX-TNW/2+.02,.1],[TX+TNW/2-.02,.1],[TX-TNW/2+.02,-.1],[TX+TNW/2-.02,-.1]].forEach(a=>box(.02,TBY-BT,.02,a[0],BT+(TBY-BT)/2,a[1],steel));box(TNW+.06,.012,TND+.06,TX,TBY-.006,0,dark);
+[.18,.52].forEach(x=>{box(.02,YT-.04-BT,.02,x,BT+(YT-.04-BT)/2,0,steel);box(.06,.012,.06,x,YT-.045,0,dark)});
+/* test tube group */
+let tubeG=new THREE.Group();tubeG.position.set(0,YT,0);sc.add(tubeG);let tubeObjs=[],VX=3;
+function glassTube(R,L){const m=new THREE.Mesh(new THREE.CylinderGeometry(R+.0012,R+.0012,L,32,1,true),glassM());m.rotation.z=Math.PI/2;m.position.set(L/2,0,0);m.renderOrder=4;return m}
+const wTubeM=new THREE.MeshPhongMaterial({color:0x9fd0ff,transparent:true,opacity:.1,depthWrite:false});
+function buildTube(){tubeObjs.forEach(o=>{tubeG.remove(o);if(o.geometry)o.geometry.dispose()});tubeObjs=[];const R=S.D/2,L=P.L;
+ const gl=glassTube(R,L);tubeG.add(gl);tubeObjs.push(gl);
+ const w=new THREE.Mesh(new THREE.CylinderGeometry(R,R,L,32),wTubeM);w.rotation.z=Math.PI/2;w.position.set(L/2,0,0);tubeG.add(w);tubeObjs.push(w);
+ const bm=new THREE.Mesh(new THREE.CylinderGeometry(R,R*2.6,.03,32,1,true),glassM());bm.rotation.z=-Math.PI/2;bm.position.set(-.015,0,0);bm.renderOrder=4;tubeG.add(bm);tubeObjs.push(bm);
+ [-.03,L+.005].forEach(x=>{const f=new THREE.Mesh(new THREE.CylinderGeometry(R+.004,R+.004,.012,24),steel);f.rotation.z=Math.PI/2;f.position.set(x,0,0);tubeG.add(f);tubeObjs.push(f)});
+  setVX()}
+function setVX(){VX=$('chkVX')&&$('chkVX').checked?P.nvx:1;tubeG.scale.set(1,VX,VX)}
+/* dye needle runs down from the dye bottle through the tank to the bell mouth */
+const needleV=box(.004,TNH*.85,.004,TX-.06,TBY+TNH*.58,0,steel);
+const needleH=box(-(TX-.06)-.004,.0035,.0035,(TX-.06)/2-.002,YT,0,steel);
+/* dye bottle, control valve */
+const bottle=new THREE.Group();bottle.position.set(TX-.06,TBY+TNH+.17,0);sc.add(bottle);
+{const g=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.18,24),glassM());g.renderOrder=3;bottle.add(g);const n=new THREE.Mesh(new THREE.CylinderGeometry(.008,.04,.04,24),glassM());n.position.y=-.11;bottle.add(n);}
+const dyeL=ubox(new THREE.MeshPhongMaterial({color:0x4a2fd0,transparent:true,opacity:.82}));dyeL.scale.set(.074,.17,.074);dyeL.position.set(0,-.09,0);bottle.add(dyeL);
+cyl(.004,.004,.03,TX-.06,TBY+TNH+.045,0,steel);
+const dvalve=new THREE.Group();dvalve.position.set(TX-.06,TBY+TNH+.018,0);sc.add(dvalve);cyl(.012,.012,.03,0,0,0,red,dvalve);const dhd=box(.05,.008,.012,0,.02,0,dark,dvalve);
+const dyeTubeM=new THREE.MeshPhongMaterial({color:0x4a2fd0,transparent:true,opacity:.8});box(.0025,TNH*.85,.0025,TX-.06,TBY+TNH*.58,0,dyeTubeM);
+/* flow control valve on the outlet */
+const OX=.88;
+cyl(.011,.011,.2,.8,YT,0,steel,null,0,Math.PI/2);
+const vG=new THREE.Group();vG.position.set(.8,YT,0);sc.add(vG);box(.07,.07,.07,0,0,0,mat(0x2c6e9e,.4,.6),vG);cyl(.006,.006,.08,0,.07,0,steel,vG);const wheel=new THREE.Group();wheel.position.set(0,.115,0);vG.add(wheel);{const tr=new THREE.Mesh(new THREE.TorusGeometry(.04,.006,8,24),red);tr.rotation.x=Math.PI/2;wheel.add(tr);for(let k=0;k<4;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.08,.004,.006),red);b.rotation.y=k*Math.PI/4;wheel.add(b)}}
+pipe([[.7,YT,0],[OX,YT,0],[OX,BT+.52,0]],.011,()=>S&&S.Qe>0,30);
+/* measuring cylinder, collection tank, stopwatch */
+const CX=OX,CH_=.36;
+box(.46,.03,.34,CX,BT+.015,0,dark);box(.46,.06,.012,CX,BT+.06,.17,steel);box(.46,.06,.012,CX,BT+.06,-.17,steel);box(.012,.06,.34,CX-.23,BT+.06,0,steel);box(.012,.06,.34,CX+.23,BT+.06,0,steel);
+const trayW=ubox(waterM());trayW.position.set(CX,BT+.03,0);trayW.scale.set(.44,.004,.32);sc.add(trayW);
+{const g=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,CH_,32,1,true),glassM());g.position.set(CX,BT+.03+CH_/2,0);g.renderOrder=4;sc.add(g);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.012,24),dark);base.position.set(CX,BT+.036,0);sc.add(base)}
+const cylW=new THREE.Mesh(new THREE.CylinderGeometry(.043,.043,1,32),waterM());cylW.position.set(CX,BT+.04,0);cylW.scale.set(1,.001,1);cylW.renderOrder=2;sc.add(cylW);
+{const c=document.createElement('canvas');c.width=128;c.height=1024;const x=c.getContext('2d');x.fillStyle='rgba(255,255,255,.0)';x.fillRect(0,0,128,1024);x.strokeStyle='#123';x.fillStyle='#123';x.font='bold 30px sans-serif';x.textBaseline='middle';
+ for(let ml=0;ml<=1000;ml+=50){const y=1010-ml*1.0,mj=ml%100===0;x.lineWidth=mj?3:1.4;x.beginPath();x.moveTo(6,y);x.lineTo(mj?60:38,y);x.stroke();if(mj&&ml>0)x.fillText(ml,64,y)}
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(.06,CH_*.98),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));m.position.set(CX,BT+.04+CH_*.49,.047);sc.add(m)}
+const swC=document.createElement('canvas');swC.width=256;swC.height=128;const swT=new THREE.CanvasTexture(swC);
+box(.2,.1,.1,CX+.38,BT+.05,.1,dark);const swM=new THREE.Mesh(new THREE.PlaneGeometry(.17,.07),new THREE.MeshBasicMaterial({map:swT}));swM.position.set(CX+.38,BT+.058,.1505);sc.add(swM);
+let swLast='';function drawSw(t,on){const k=t.toFixed(2)+(on?'1':'0');if(k===swLast)return;swLast=k;const g=swC.getContext('2d');g.fillStyle='#0c1d12';g.fillRect(0,0,256,128);g.fillStyle=on?'#6dff9c':'#38d27a';g.font='bold 64px ui-monospace,Consolas,monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(t.toFixed(2)+' s',128,66);swT.needsUpdate=true}
+/* graduated scale beside the test tube */
+{const c=document.createElement('canvas');c.width=2048;c.height=96;const x=c.getContext('2d');x.fillStyle='rgba(250,252,255,.94)';x.fillRect(0,0,2048,96);x.strokeStyle='#234';x.fillStyle='#123';x.font='bold 30px sans-serif';x.textAlign='center';
+ for(let mm=0;mm<=700;mm+=10){const px=mm/700*2040+4,mj=mm%100===0;x.lineWidth=mj?3:1.4;x.beginPath();x.moveTo(px,0);x.lineTo(px,mj?44:26);x.stroke();if(mj)x.fillText(mm,px,76)}
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(.7,.033),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));m.position.set(.35,YT-.06,.045);sc.add(m)}
+/* flow direction arrows */
+[[-.15,YT+.07],[.35,YT+.07],[.77,YT+.07]].forEach(a=>{const ar=new THREE.ArrowHelper(new V3(1,0,0),new V3(a[0]-.03,a[1],0),.06,0x1565c0,.02,.014);sc.add(ar)});
+/* dye particles */
+const DN=14000,dpos=new Float32Array(DN*3),dgeo=new THREE.BufferGeometry();dgeo.setAttribute('position',new THREE.BufferAttribute(dpos,3));
+const dmat=new THREE.PointsMaterial({color:0x3b1fd6,size:.0016,sizeAttenuation:true,transparent:true,opacity:.92,depthWrite:false});
+const dpts=new THREE.Points(dgeo,dmat);dpts.frustumCulled=false;dpts.renderOrder=5;tubeG.add(dpts);
+/* ---------- labels ---------- */
+const LABS=[];
+function lab(t,a,p,w){w=w||.46;const c=document.createElement('canvas');c.width=360;c.height=70;const g=c.getContext('2d');g.fillStyle='rgba(15,28,44,.88)';g.fillRect(0,0,360,70);g.strokeStyle='rgba(255,255,255,.3)';g.strokeRect(.5,.5,359,69);let fs=30;g.font='bold '+fs+'px sans-serif';while(g.measureText(t).width>336&&fs>12){fs--;g.font='bold '+fs+'px sans-serif'}g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,180,36);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(w,w*70/360,1);s.position.set(p[0],p[1],p[2]);s.renderOrder=20;sc.add(s);
+ const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(a[0],a[1],a[2]),new V3(p[0],p[1],p[2])]),new THREE.LineBasicMaterial({color:0x1b2a3a,depthTest:false}));ln.renderOrder=19;ln.frustumCulled=false;sc.add(ln);LABS.push(s,ln)}
+function buildLabels(){LABS.forEach(o=>{sc.remove(o);if(o.material&&o.material.map)o.material.map.dispose()});LABS.length=0;const on=$('chkLab')?$('chkLab').checked:true;
+ lab('CONSTANT-HEAD WATER RESERVOIR',[TX,TBY+TNH,0],[TX-.2,YT+.52,.35],.78);lab('DYE RESERVOIR',[TX-.06,TBY+TNH+.2,0],[TX-.36,YT+.62,.1],.4);lab('DYE CONTROL VALVE',[TX-.06,TBY+TNH+.02,0],[TX-.4,YT+.42,.2],.5);lab('DYE INJECTION NEEDLE',[-.03,YT,0],[-.1,YT+.28,.28],.52);
+ lab('GLASS TEST TUBE (D = 10 mm, L = 700 mm)',[.35,YT+.015,0],[.35,YT+.42,.3],.9);lab('GRADUATED SCALE (mm)',[.2,YT-.06,.045],[.15,YT-.28,.3],.58);lab('BELL-MOUTH ENTRY',[-.015,YT,0],[-.2,YT-.2,.3],.42);
+ lab('INLET WATER PIPE',[-.55,BT+.5,.2],[-.45,BT+.75,.45],.4);lab('OVERFLOW PIPE',[TX+TNW/2+.07,BT+.7,-.12],[.05,YT+.3,-.3],.38);
+ lab('OUTLET WATER PIPE',[OX,YT-.2,0],[OX+.3,YT-.05,.2],.46);lab('FLOW CONTROL VALVE',[.8,YT+.1,0],[.72,YT+.33,.3],.54);
+ lab('MEASURING CYLINDER',[CX,BT+.34,.04],[CX+.28,BT+.62,.3],.5);lab('COLLECTION TANK',[CX+.2,BT+.05,.15],[CX+.4,BT+.3,.4],.44);lab('STOPWATCH',[CX+.38,BT+.1,.1],[CX+.62,BT+.35,.3],.3);
+ lab('SUPPORT FRAME',[TX+TNW/2-.02,BT+.15,.1],[TX+.35,BT+.3,.4],.4);lab('HYDRAULIC BENCH',[.2,BT,.5],[.1,BT-.2,.7],.4);lab('PUMP',[-.85,BT+.16,.2],[-.95,BT+.45,.45],.2);lab('SUMP TANK',[SX,BT+.4,.25],[SX-.15,BT+.7,.4],.3);lab('RETURN CHANNEL',[-.3,BT+.02,-.33],[-.4,BT+.3,-.5],.46);
+ LABS.forEach(o=>o.visible=on)}
+$('chkLab').onchange=e=>LABS.forEach(o=>o.visible=e.target.checked);
+
+/* ---------- camera ---------- */
+const VIEWS={ov:[[.35,1.75,2.6],[.2,1.0,0]],tube:[[.35,1.28,.62],[.35,1.1,0]],inlet:[[-.22,1.28,.42],[-.15,1.16,0]],outlet:[[.95,1.25,.5],[.82,1.05,0]],coll:[[1.15,1.15,.9],[.95,.95,0]],bench:[[-.7,1.4,1.9],[-.7,.95,0]],top:[[.15,3.4,.4],[.15,.9,0]]};
+let tw=null,lw=0,lh=0,acc=0,pw=0,mm='',mt=0;const clock=new THREE.Clock();
+let _vA=0,_vK=null;function fitP(p,t){const m=Math.max(1,Math.min(2.6,1.45/Math.max(cam.aspect,.3)));return t.clone().add(p.clone().sub(t).multiplyScalar(m))}
+function go(k){_vK=k;const v=VIEWS[k];tw={p0:cam.position.clone(),t0:ct.target.clone(),p1:fitP(new V3(v[0][0],v[0][1],v[0][2]),new V3(v[1][0],v[1][1],v[1][2])),t1:new V3(v[1][0],v[1][1],v[1][2]),t:0}}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* ---------- derived state ---------- */
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const water=()=>props(S.T);
+function flowNow(){const w=water(),A=areaOf(S.D),Q=S.Qe,U=Q/A,Re=reOf(Q,S.D,w.nu);return{w,A,Q,U,Re,reg:classify(Re)}}
+function Fdye(){const f=flowNow();return{U:f.U,Re:f.Re,D:S.D,L:P.L,dyeOn:S.dyeOn&&S.dyeVol>0,dens:DYE_REF*P.dye*Math.sqrt(S.dyeRate/10),a0:P.needle*.5*Math.pow(S.dyeRate/10,.25)}}
+const dspd=()=>+$('dspd').value;
+function resetDye(){DY=mkDye(DN,11)}
+function setMsg(t){S.msg=t}
+
+/* ---------- 3D update ---------- */
+function update3D(dt){const f=flowNow(),s=S;
+ tankW.scale.y=Math.max(.001,TNH*.83*s.hT/HT_);dyeL.scale.y=Math.max(.001,.17*s.dyeVol/450);
+ cylW.scale.y=Math.max(.001,CH_*.96*s.cyl/CYLMAX);
+ wheel.rotation.y=-(s.Q/1e-4)*7;dhd.rotation.y=s.dyeOn?0:Math.PI/2;
+ drawSw(s.col.t,s.col.on);
+ pw+=((s.pump?30:0)-pw)*Math.min(1,dt*2);fan.rotation.x+=pw*dt;sumpW.scale.y=.3;
+ const fl=$('chkFl').checked;
+ FLOWS.forEach(q=>{const on=!!q.on()&&fl;q.o.visible=on;if(!on)return;q.ph=(q.ph+dt*.4)%1;const a=q.o.geometry.attributes.position;for(let k=0;k<q.N;k++){const p=q.path.getPoint((q.ph+k/q.N)%1);a.array[k*3]=p.x;a.array[k*3+1]=p.y;a.array[k*3+2]=p.z}a.needsUpdate=true});
+ fillPos(DY,Fdye(),dpos);dgeo.attributes.position.needsUpdate=true;
+ const dist=cam.position.distanceTo(new V3(.35,YT,0));dmat.size=Math.max(.0011,dist*.0030)}
+
+/* ---------- tables ---------- */
+const SCL={V:1e-6,D:1e-3};const DSP={V:1e6,D:1e3};
+const chg=(a,b)=>(a==null?null:a)!==(b==null?null:b);
+function inCell(ed,t,i,f,v){const dv=v==null?null:(DSP[f]?+(v*DSP[f]).toPrecision(6):v);if(!ed)return'<td>'+(dv==null?'—':dv)+'</td>';const o=ORIG[i]?ORIG[i][f]:null;return'<td><input type="number" step="any" data-t="'+t+'" data-i="'+i+'" data-f="'+f+'" value="'+(dv==null?'':dv)+'"'+(chg(v,o)?' class="ed"':'')+'></td>'}
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function dataNotes(){const rc=ORIG.map(rowCalc),n=[],Dr=ORIG[0].Dh,vr=ORIG[0].vr;
+ n.push('<b>Pipe diameter.</b> The first row of the report lists a hydraulic diameter of '+Dr+' m, while the technical data give the test pipe diameter as 0.01 m and the area as 7.854×10⁻⁵ m², which belongs to D = 0.01 m. The reported velocities and Re values are consistent with D = 0.01 m only (with D = 0.1 m the first reading would give Re = '+(vr*Dr/NU_REP).toFixed(0)+', a turbulent flow, against the remark “laminar”). The value of 0.1 m is kept in the table as reported and all calculations use D = 0.01 m.');
+ n.push('<b>Collection time.</b> The time of 10 s is printed once, in the first row. Q = V / t of every row of the report corresponds to t = 10 s, so that time is used for all four rows (marked † in the table).');
+ n.push('<b>Water properties.</b> The temperature of the water is not recorded. The reported Re values are reproduced exactly from the reported velocities with ν = 1.002×10⁻⁶ m²/s (ρ = 1000 kg/m³, μ = 1.002×10⁻³ Pa·s, about 20 °C); this value is used for the report rows. Tabulated water at 20 °C has ν = '+sci(props(20).nu,4)+' m²/s, which is 0.14 % higher.');
+ n.push('<b>Rounding.</b> The reported velocities are rounded (0.0854 against V / t / A = '+rc[0].v.toFixed(4)+' m/s in row 1 and 0.692 against '+rc[3].v.toFixed(4)+' m/s in row 4). The calculated Re therefore differs from the reported one by at most '+Math.max(...rc.map((c,i)=>Math.abs(c.Re-ORIG[i].Rer)/ORIG[i].Rer*100)).toFixed(2)+' %; the reported values are not changed.');
+ n.push('<b>Range of the readings.</b> The report has one laminar reading (Re ≈ 850) and three turbulent readings (Re ≈ 4700 to 6900); none lies in the transitional range 2300 to 4000. The virtual bench can be set to that range for observation.');
+ return n}
+function renderTable(){const D=DS[ds],ed=ds==='work',del=ed||ds==='sess',rc=D.map(rowCalc);$('dsName').textContent=DSN[ds];
+ $('thA').innerHTML='<tr><th>#</th><th>Volume V (mL)</th><th>Time t (s)</th><th>Pipe diameter D (mm)</th><th>Water temperature (°C)</th><th>Area A (m²)</th><th>Q = V / t (m³/s)</th><th>Q reported (m³/s)</th><th>v = Q / A (m/s)</th><th>v reported (m/s)</th>'+(del?'<th></th>':'')+'</tr>';
+ $('thB').innerHTML='<tr><th>#</th><th>ρ (kg/m³)</th><th>μ (Pa·s)</th><th>ν (m²/s)</th><th>Re calculated</th><th>Re reported</th><th>Difference</th><th>Regime (guideline)</th><th>Remark reported</th><th>Hydraulic diameter reported (m)</th></tr>';
+ $('tbA').innerHTML=D.length?D.map((r,i)=>{const c=rc[i];return'<tr data-i="'+i+'"'+(i===sel?' class="sel"':'')+'><td>'+(i+1)+'</td>'+inCell(ed,'A',i,'V',r.V)+(ed||ds==='sess'&&false?inCell(ed,'A',i,'t',r.t):'<td>'+(r.t==null?'—':r.t+(r.tp===false?' †':''))+'</td>')+inCell(ed,'A',i,'D',r.D)+(ed?inCell(ed,'A',i,'T',r.T):'<td>'+(r.T==null?'not recorded':r.T)+'</td>')+'<td>'+sci(c.A,4)+'</td><td>'+sci(c.Q,3)+'</td><td>'+sci(r.Qr,3)+'</td><td>'+fx(c.v,4)+'</td><td>'+fx(r.vr,4)+'</td>'+(del?'<td><button data-del="'+i+'">✕</button></td>':'')+'</tr>'}).join(''):'<tr><td colspan="11" style="text-align:left;color:var(--mu)">No readings yet. Start a collection, then press Record reading.</td></tr>';
+ $('tbB').innerHTML=D.length?D.map((r,i)=>{const c=rc[i],dv=(r.Rer!=null&&c.Re!=null)?(c.Re-r.Rer)/r.Rer*100:null;return'<tr data-i="'+i+'"'+(i===sel?' class="sel"':'')+'><td>'+(i+1)+'</td><td>'+fx(c.rho,2)+'</td><td>'+sci(c.mu,4)+'</td><td>'+sci(c.nu,4)+'</td><td><b>'+fx(c.Re,1)+'</b></td><td>'+fx(r.Rer,1)+'</td><td>'+(dv!=null?(dv>0?'+':'')+dv.toFixed(2)+' %':'—')+'</td><td>'+(c.reg?cap(c.reg):'—')+'</td><td>'+(r.rem||'—')+'</td><td>'+(r.Dh!=null?r.Dh:'—')+'</td></tr>'}).join(''):'<tr><td colspan="10" style="text-align:left;color:var(--mu)">—</td></tr>';
+ document.querySelectorAll('#tbA tr[data-i],#tbB tr[data-i]').forEach(tr=>tr.onclick=e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON')return;sel=+tr.dataset.i;renderTable()});
+ document.querySelectorAll('#tbA input').forEach(inp=>inp.onchange=()=>{const v=parseFloat(inp.value),f=inp.dataset.f,r=D[+inp.dataset.i],ok=isFinite(v)&&v>0&&(f!=='T'||(v>=0&&v<=60))&&(f!=='D'||(v>=2&&v<=60));
+  if(!ok&&!(f==='T'&&inp.value==='')){renderAll();return}
+  if(f==='T'){r.T=inp.value===''?null:v;r.nu=r.T==null?NU_REP:null}else r[f]=ok?v*(SCL[f]||1):null;renderAll()});
+ document.querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>{D.splice(+b.dataset.del,1);if(sel>=D.length)sel=Math.max(0,D.length-1);renderAll()});
+ $('toolA').innerHTML=ed?'<button id="aR">Add row</button><button id="rR">Restore report readings</button>':ds==='sess'?'<button id="xR">Clear live readings</button>':'';
+ if(ed){$('aR').onclick=()=>{D.push({V:null,t:10,tp:true,D:.01,T:20,nu:null,Qr:null,vr:null,Rer:null,rem:null,Dh:null});sel=D.length-1;renderAll()};$('rR').onclick=()=>{DS.work=ORIG.map(cp);sel=0;renderAll()}}
+ if(ds==='sess')$('xR').onclick=()=>{D.length=0;sel=0;renderAll()};
+ const re=rc.map(c=>c.Re).filter(x=>x!=null),cnt=k=>rc.filter(c=>c.reg===k).length,kv=(a,b)=>'<div><span>'+a+'</span><b>'+b+'</b></div>';
+ const dr=D.map((r,i)=>(r.Rer!=null&&rc[i].Re!=null)?Math.abs(rc[i].Re-r.Rer)/r.Rer*100:null).filter(x=>x!=null);
+ $('stats').innerHTML=(re.length?kv('Readings',re.length)+kv('Smallest and largest Re',Math.min(...re).toFixed(0)+' and '+Math.max(...re).toFixed(0))+kv('Laminar / transitional / turbulent',cnt('laminar')+' / '+cnt('transitional')+' / '+cnt('turbulent')):'')+(dr.length?kv('Mean |Re calculated − Re reported|',mean(dr).toFixed(2)+' %')+kv('Largest difference',Math.max(...dr).toFixed(2)+' %'):'');
+ $('valid').innerHTML=ds!=='sess'?'<h3>Data notes</h3>'+dataNotes().map(t=>'<div class="note">'+t+'</div>').join(''):''}
+function renderAll(){renderTable();renderChart();dash();syncUI();renderSamp();renderDisc();renderWP()}
+function renderWP(){const T=[0,10,20,30,40,50,60],cur=S?S.T:20,w=water?(S?props(S.T):props(20)):props(20);
+ $('wth').innerHTML='<tr><th>T (°C)</th><th>ρ (kg/m³)</th><th>μ (Pa·s)</th><th>ν (m²/s)</th></tr>';
+ $('wtb').innerHTML=T.map(t=>{const p=props(t);return'<tr><td>'+t+'</td><td>'+p.rho.toFixed(2)+'</td><td>'+sci(p.mu,4)+'</td><td>'+sci(p.nu,4)+'</td></tr>'}).join('')+'<tr class="sel"><td>'+cur.toFixed(1)+' (bench)</td><td>'+w.rho.toFixed(2)+'</td><td>'+sci(w.mu,4)+'</td><td>'+sci(w.nu,4)+'</td></tr>'}
+function renderSamp(){const blk=(r,k)=>{const c=rowCalc(r);return'<p><b>Reading '+k+' (V = '+sci(r.V,2)+' m³, t = '+r.t+' s, D = '+r.D+' m)</b></p><span class="eq">Q = V / t = '+sci(r.V,2)+' / '+r.t+' = '+sci(c.Q,3)+' m³/s    (reported '+sci(r.Qr,2)+')</span><span class="eq">v = Q / A = '+sci(c.Q,3)+' / '+sci(c.A,4)+' = '+c.v.toFixed(4)+' m/s    (reported '+r.vr+')</span><span class="eq">Re = v D / ν = '+c.v.toFixed(4)+' × '+r.D+' / '+sci(r.nu,3)+' = '+c.Re.toFixed(1)+'    (reported '+r.Rer+')  →  '+c.reg+'</span>'};
+ const w=props(20);$('samp').innerHTML='<p><b>Pipe area</b></p><span class="eq">A = π D² / 4 = π × 0.01² / 4 = '+sci(areaOf(.01),4)+' m²    (reported 7.854×10⁻⁵)</span>'+blk(ORIG[0],1)+blk(ORIG[3],4)+'<p><b>Water properties at 20 °C (tables)</b></p><span class="eq">ρ = '+w.rho.toFixed(2)+' kg/m³    μ = '+sci(w.mu,4)+' Pa·s    ν = μ / ρ = '+sci(w.nu,4)+' m²/s</span><p><b>Flow rate for a chosen Reynolds number</b></p><span class="eq">Q = Re π D ν / 4 : Re = 3150, D = 0.01 m, 20 °C  →  Q = '+sci(qOfRe(3150,.01,w.nu),3)+' m³/s = '+(qOfRe(3150,.01,w.nu)*1e6).toFixed(1)+' mL/s</span>'}
+function renderDisc(){const rc=ORIG.map(rowCalc);$('disc').innerHTML='<p>Original readings — the four Reynolds numbers of the report are reproduced by Q = V / t, v = Q / A and Re = v D / ν to within '+Math.max(...rc.map((c,i)=>Math.abs(c.Re-ORIG[i].Rer)/ORIG[i].Rer*100)).toFixed(2)+' % (rounding of the reported velocities). The flow rates are 6.7, 37.0, 46.5 and 54.3 mL/s; the corresponding velocities are 0.085, 0.471, 0.592 and 0.691 m/s.</p><p>The first reading, Re = '+rc[0].Re.toFixed(0)+', is well below 2300 and is laminar: the dye runs as a thin straight line. The other three readings, Re = '+rc.slice(1).map(c=>c.Re.toFixed(0)).join(', ')+', are above 4000 and are turbulent, in agreement with the remarks of the report. The lowest turbulent value is only about 18 % above the upper guideline limit, so it is a reading where the flow is likely to have been close to the end of the transitional range.</p><p>Hydraulic diameter: the report gives 0.1 m in the first row while the pipe diameter is 0.01 m. The results of the report are consistent with 0.01 m, which is used for all calculations.</p><p>The virtual bench shows how the dye responds across the whole range. The dispersion graph gives the trend: it stays at the filament width until Re ≈ 2300, rises through the transitional range and reaches a high, steady level above 4000. The limits are guidelines, not sharp boundaries.</p>'}
+
+/* ---------- dashboard ---------- */
+function dash(){const f=flowNow(),s=S,w=f.w,c=s.col,Qc=c.t>0?c.V/c.t:null,Rc=Qc!=null?reOf(Qc,s.D,w.nu):null,reg=f.reg,vc=reg==='laminar'?2*f.U:reg==='turbulent'?1.2245*f.U:null;
+ const le=reg==='laminar'?lamEntry(f.Re,s.D):reg==='turbulent'?turbEntry(f.Re,s.D):null;
+ const dsc=reg==='laminar'?'Thin straight filament, no mixing':reg==='transitional'?'Oscillating filament with intermittent bursts of turbulence':'Dye mixed across the section by eddies';
+ const rows=[['Flow rate Q',sci(f.Q,3)+' m³/s = '+(f.Q*1e3).toFixed(4)+' L/s = '+(f.Q*6e4).toFixed(3)+' L/min'],['Pipe diameter D / length L',(s.D*1000).toFixed(1)+' mm / '+(P.L*1000).toFixed(0)+' mm'],['Pipe area A = π D² / 4',sci(f.A,4)+' m²'],['Mean velocity v = Q / A',f.U.toFixed(4)+' m/s'],['Velocity on the axis',vc!=null?vc.toFixed(3)+' m/s':'—  (profile not fully developed)'],
+ ['Water temperature',s.T.toFixed(1)+' °C'],['Density ρ',w.rho.toFixed(2)+' kg/m³'],['Dynamic viscosity μ',sci(w.mu,4)+' Pa·s'],['Kinematic viscosity ν = μ / ρ',sci(w.nu,4)+' m²/s'],['Reynolds number Re = v D / ν',f.Re.toFixed(1)],['Flow classification (guideline)',cap(reg)+' — '+dsc],['Entrance length (fully developed flow)',le!=null?(le*1000).toFixed(0)+' mm'+(le>P.L?' (longer than the tube)':''):'—'],
+ ['Dye injection rate',s.dyeOn?s.dyeRate.toFixed(1)+' mL/min':'valve closed'],['Dye left in the reservoir',s.dyeVol.toFixed(0)+' of 450 mL'],['Dye dispersion at the outlet (model)',DY.mixS?DY.mixS.toFixed(2)+' of the pipe radius (rms)':'—'],
+ ['Collected volume V',(c.V*1e6).toFixed(1)+' mL = '+sci(c.V,3)+' m³'],['Collection time t',c.t.toFixed(2)+' s'+(c.on?'  (running)':'')],['Q from the collection V / t',Qc!=null?sci(Qc,3)+' m³/s':'—'],['Re from the collection',Rc!=null?Rc.toFixed(1):'—'],['Head tank level',(s.hT/HT_*100).toFixed(0)+' % of the overflow level'+(s.pump?' (constant head)':'')]];
+ $('dash').innerHTML=rows.map(a=>'<tr><td>'+a[0]+'</td><td>'+a[1]+'</td></tr>').join('');
+ $('hQ').textContent=(f.Q*1e6).toFixed(1)+' mL/s';$('hV').textContent=f.U.toFixed(3)+' m/s';$('hRe').textContent=f.Re.toFixed(0);$('hS').textContent=f.Q>0?cap(reg):'No flow';$('hM').textContent=DY.mixS?DY.mixS.toFixed(2)+' R':'—';$('runtag').textContent='Run time '+s.run.toFixed(2)+' s';
+ let m=s.msg;if(!m){if(!s.pump&&s.hT<.003)m='The head tank is empty: there is no flow. Start the pump to fill it.';else if(!s.pump)m='The pump is stopped: the head falls as the tank empties and the flow decreases.';else if(s.dyeOn&&s.dyeVol<=0)m='The dye reservoir is empty. Refill it to continue the injection.';else if(f.Q>0&&reg==='transitional')m='Transitional range: the dye alternates between a wavy filament and bursts of mixing. The limits 2300 and 4000 are guidelines.'}
+ $('msg').textContent=m;
+ $('last').innerHTML=f.Q>0?'<b>'+cap(reg)+'</b>: Re = '+f.Re.toFixed(0)+' ('+(reg==='laminar'?'below 2300':reg==='transitional'?'between 2300 and 4000':'above 4000')+'). '+dsc+'.':'No flow: the flow control valve is closed or the head tank is empty.';
+ $('swk').innerHTML='<div><span>Stopwatch</span><b>'+c.t.toFixed(2)+' s'+(c.on?' ▶':'')+'</b></div><div><span>Volume in the cylinder</span><b>'+(s.cyl*1e6).toFixed(0)+' mL</b></div><div><span>V / t</span><b>'+(Qc!=null?(Qc*1e6).toFixed(2)+' mL/s':'—')+'</b></div><div><span>Re from V / t</span><b>'+(Rc!=null?Rc.toFixed(0):'—')+'</b></div>'}
+
+/* ---------- graphs ---------- */
+const TABS=['Reynolds number vs velocity','Reynolds number vs flow rate','Velocity vs flow rate','Dye-flow regime comparison','Experimental vs calculated Re'];
+const REGC={laminar:PAL[0],transitional:PAL[2],turbulent:PAL[1]};
+function computeMix(){if(mixCurve)return mixCurve;const out=[],w=props(20),D=.01;for(const Re of [2000,2300,2500,2800,3150,3500,3800,4000,4300,5000,6000,8000,10000]){const Q=qOfRe(Re,D,w.nu),U=Q/areaOf(D),d=mkDye(5000,5),F={U,Re,D,L:.7,dyeOn:true,dens:DYE_REF,a0:.00025};let s=0,n=0;const secs=7,st=.03;for(let t=0;t<secs;t+=st){stepDye(d,st,F);if(t>secs*.6){s+=d.mix;n++}}out.push({x:Re,y:s/n})}
+ out.unshift({x:0,y:out[0].y});mixCurve=out;return out}
+function renderChart(){if(CH){CH.destroy();CH=null}const cs=getComputedStyle(document.documentElement);Chart.defaults.color=cs.getPropertyValue('--mu').trim()||'#586879';Chart.defaults.borderColor='rgba(128,140,155,.3)';
+ const D=DS[ds],rc=D.map(rowCalc),f=flowNow(),w=f.w;
+ const base=(xt,yt)=>({animation:false,maintainAspectRatio:false,scales:{x:{title:{display:true,text:xt}},y:{title:{display:true,text:yt}}},plugins:{legend:{position:'bottom'}}});
+ const line=(label,data,col,dash,wd)=>({label,data,showLine:true,pointRadius:0,borderColor:col,borderWidth:wd||2,borderDash:dash||[]});
+ const dots=(label,data,col,r,st)=>({label,data,showLine:false,pointRadius:r||5,backgroundColor:col,pointStyle:st||'circle'});
+ const rows=D.map((r,i)=>({r,c:rc[i]})).filter(o=>o.c.Re!=null);const dn=ds==='sess'?'Live readings':ds==='work'?'Student readings':'Report readings';
+ let cfg,nt='';
+ const thr=(x0,x1,vx)=>[line('Re = 2300',[{x:vx?0:x0,y:vx?0:2300},{x:x1,y:2300}],'#8a97a5',[6,4],1.2),line('Re = 4000',[{x:vx?0:x0,y:4000},{x:x1,y:4000}],'#8a97a5',[2,3],1.2)];
+ if(tab===1||tab===2||tab===3){
+  const Dm=S.D,pl=[[Dm,PAL[0],[],'D = '+(Dm*1000).toFixed(1)+' mm'],[Dm*.8,PAL[2],[6,4],'D = '+(Dm*800).toFixed(1)+' mm'],[Dm*1.25,PAL[3],[2,3],'D = '+(Dm*1250).toFixed(1)+' mm']];
+  if(tab===1){const vm=Math.max(1.6,...rows.map(o=>o.c.v||0),f.U*1.1),ds_=[];
+   [[S.T,PAL[0],[]],[Math.max(0,S.T-20),PAL[2],[6,4]],[Math.min(60,S.T+20),PAL[3],[2,3]]].filter((a,i,arr)=>i===0||a[0]!==S.T).forEach(a=>{const p=props(a[0]);ds_.push(line('Re = v D / ν, D = '+(Dm*1000).toFixed(1)+' mm, '+a[0].toFixed(0)+' °C',[{x:0,y:0},{x:vm,y:vm*Dm/p.nu}],a[1],a[2],2))});
+   ds_.push(...thr(0,vm,1));if(rows.length)ds_.push(dots(dn,rows.map(o=>({x:o.c.v,y:o.c.Re})),PAL[4],6));ds_.push(dots('Bench now',[{x:f.U,y:f.Re}],'#111',7,'star'));
+   const o=base('Mean velocity v (m/s)','Reynolds number Re');o.scales.x.min=0;o.scales.y.min=0;cfg={type:'scatter',data:{datasets:ds_},options:o};nt='Re rises in proportion to v D; warmer water (smaller ν) gives a larger Re for the same velocity. The dashed lines are the guideline limits 2300 and 4000.'}
+  else if(tab===2){const qm=Math.max(80,...rows.map(o=>o.c.Q*1e6||0),f.Q*1.1e6),ds_=pl.map(a=>line('Re = 4 Q / ( π D ν ), '+a[3]+', '+S.T.toFixed(0)+' °C',[{x:0,y:0},{x:qm,y:reOf(qm*1e-6,a[0],w.nu)}],a[1],a[2],2));
+   ds_.push(...thr(0,qm,1));if(rows.length)ds_.push(dots(dn,rows.map(o=>({x:o.c.Q*1e6,y:o.c.Re})),PAL[4],6));ds_.push(dots('Bench now',[{x:f.Q*1e6,y:f.Re}],'#111',7,'star'));
+   const o=base('Flow rate Q (mL/s)','Reynolds number Re');o.scales.x.min=0;o.scales.y.min=0;cfg={type:'scatter',data:{datasets:ds_},options:o};nt='For a given flow rate a narrower pipe gives a larger velocity and (for Re = 4Q / πDν) a larger Reynolds number.'}
+  else{const qm=Math.max(80,...rows.map(o=>o.c.Q*1e6||0),f.Q*1.1e6),ds_=pl.map(a=>line('v = Q / A, '+a[3],[{x:0,y:0},{x:qm,y:qm*1e-6/areaOf(a[0])}],a[1],a[2],2));
+   if(rows.length)ds_.push(dots(dn,rows.map(o=>({x:o.c.Q*1e6,y:o.c.v})),PAL[4],6));ds_.push(dots('Bench now',[{x:f.Q*1e6,y:f.U}],'#111',7,'star'));
+   const o=base('Flow rate Q (mL/s)','Mean velocity v (m/s)');o.scales.x.min=0;o.scales.y.min=0;cfg={type:'scatter',data:{datasets:ds_},options:o};nt='The velocity is proportional to the flow rate; its slope is 1 / A, which depends only on the pipe diameter.'}}
+ else if(tab===4){const mc=computeMix(),ds_=[line('Dye dispersion at the outlet from the model (rms radius ÷ pipe radius)',mc,PAL[0],[],2.4),line('Re = 2300',[{x:2300,y:-.05},{x:2300,y:.8}],'#8a97a5',[6,4],1.2),line('Re = 4000',[{x:4000,y:-.05},{x:4000,y:.8}],'#8a97a5',[2,3],1.2)];
+  const mism=[];rows.forEach(o=>{const rem=o.r.rem&&o.r.rem.toLowerCase();if(rem&&rem!==o.c.reg)mism.push(o)});
+  ['laminar','transitional','turbulent'].forEach(k=>{const pr=rows.filter(o=>(o.r.rem?o.r.rem.toLowerCase():o.c.reg)===k);if(pr.length)ds_.push(dots(dn+': remark '+k,pr.map(o=>({x:o.c.Re,y:-.03})),REGC[k],7,'triangle'))});
+  ds_.push(dots('Bench now: dispersion measured on the particles',[{x:f.Re,y:DY.mixS||0}],'#111',8,'star'));
+  const o=base('Reynolds number Re','Dye dispersion (rms radius ÷ pipe radius)');o.scales.x.min=0;o.scales.y.min=-.06;o.scales.y.max=.8;cfg={type:'scatter',data:{datasets:ds_},options:o};
+  nt='The curve is produced by the particle model of the dye (illustrative, not CFD): the filament stays thin below Re ≈ 2300, spreads through the transitional range and is mixed across the section above 4000. The triangles mark the readings of the data set at the foot of the graph, coloured by the remark of the report'+(mism.length?'; '+mism.length+' reading(s) have a remark different from the guideline classification of the calculated Re':'; the remarks agree with the guideline classification of the calculated Re')+'.'}
+ else{const pr=D.map((r,i)=>({r,c:rc[i]})).filter(o=>o.r.Rer!=null&&o.c.Re!=null),mx=Math.max(7500,...pr.map(o=>o.r.Rer*1.05),...pr.map(o=>o.c.Re*1.05)),ds_=[line('Re calculated = Re reported',[{x:0,y:0},{x:mx,y:mx}],'#8a97a5',[6,4],1.4),line('± 1 %',[{x:0,y:0},{x:mx,y:mx*1.01}],'#b8c2cc',[2,3],1),line('− 1 %',[{x:0,y:0},{x:mx,y:mx*.99}],'#b8c2cc',[2,3],1)];
+  if(pr.length)ds_.push(dots(dn+(ds==='sess'?' (reported = value set on the bench)':''),pr.map(o=>({x:o.r.Rer,y:o.c.Re})),PAL[4],7));
+  const o=base('Reynolds number, reported','Reynolds number, calculated from V, t, D and ν');o.scales.x.min=0;o.scales.y.min=0;cfg={type:'scatter',data:{datasets:ds_},options:o};nt=pr.length?'Largest difference between the calculated and the reported Re: '+Math.max(...pr.map(o=>Math.abs(o.c.Re-o.r.Rer)/o.r.Rer*100)).toFixed(2)+' %. The differences come from the rounding of the reported velocities.':'This data set has no reported Re to compare with.'}
+ $('cmpTxt').innerHTML=nt?'<div class="sub">'+nt+'</div>':'';CH=new Chart($('ch'),cfg)}
+$('tabs').innerHTML=TABS.map((t,i)=>'<button data-t="'+(i+1)+'"'+(i===0?' class="on"':'')+'>'+(i+1)+'. '+t+'</button>').join('');
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderChart()});
+
+/* ---------- parameters ---------- */
+function buildPars(){$('par').innerHTML='<tr><th>Parameter</th><th>Value</th><th>Status</th></tr>'+PARS.map(a=>'<tr><td>'+a[1]+' ('+a[2]+')</td><td><input type="number" id="p_'+a[0]+'" min="'+a[4]+'" max="'+a[5]+'" step="'+a[6]+'" value="'+P[a[0]]+'"></td><td><span class="chip '+a[3]+'">'+(a[3]==='asm'?'Assumed':'Reported')+'</span></td></tr>').join('')+
+ '<tr><td>Test pipe diameter D (m)</td><td>0.01</td><td><span class="chip rep">Reported</span></td></tr><tr><td>Hydraulic diameter, first row of the report (m)</td><td>0.1</td><td><span class="chip bad">Conflicts with D</span></td></tr><tr><td>Pipe area A (m²)</td><td>7.854×10⁻⁵</td><td><span class="chip rep">Reported</span></td></tr><tr><td>Dye reservoir capacity (L)</td><td>0.45</td><td><span class="chip rep">Reported</span></td></tr><tr><td>Collection time (s)</td><td>10</td><td><span class="chip rep">Reported</span></td></tr><tr><td>Kinematic viscosity of the report ν (m²/s)</td><td>1.002×10⁻⁶</td><td><span class="chip asm">Implied by the report</span></td></tr><tr><td>Water temperature of the report</td><td>not recorded</td><td><span class="chip asm">Not given</span></td></tr><tr><td>Laminar / turbulent limits of Re</td><td>2300 / 4000</td><td><span class="chip asm">Guideline</span></td></tr><tr><td>Pump delivery (mL/s)</td><td>350</td><td><span class="chip asm">Assumed</span></td></tr><tr><td>Plan area of the head tank (cm²)</td><td>450</td><td><span class="chip asm">Assumed</span></td></tr><tr><td>Capacity of the measuring cylinder (mL)</td><td>1000</td><td><span class="chip asm">Assumed</span></td></tr>';
+ PARS.forEach(a=>$('p_'+a[0]).onchange=applyPars)}
+function applyPars(){const bad=[];PARS.forEach(a=>{const e=$('p_'+a[0]),v=parseFloat(e.value);if(!isFinite(v)||v<a[4]||v>a[5]){bad.push(a[1]);e.value=P[a[0]]}else P[a[0]]=v});$('pmsg').textContent=bad.length?'A value outside the allowed range was ignored: '+bad.join('; ')+'.':'';buildTube();resetDye();renderAll()}
+
+/* ---------- actions ---------- */
+const QMAX=1e-4;
+function setQ(q,note){S.Q=clampN(q,0,QMAX);if(note&&q>QMAX+1e-12)setMsg('The flow control valve cannot pass this flow in the pipe: set to its maximum, '+(QMAX*1e6).toFixed(0)+' mL/s.');syncUI()}
+function setRe(Re){setQ(qOfRe(Re,S.D,water().nu),true)}
+function setDiam(mmv){S.D=clampN(mmv/1000,.006,.02);buildTube();resetDye();setQ(S.Q);renderAll()}
+$('qsl').oninput=e=>setQ(+e.target.value*1e-6);$('iQ').onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v))setQ(v*1e-6,true);syncUI()};
+$('iRe').onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=0)setRe(v);syncUI()};
+$('bLam').onclick=()=>setRe(1000);$('bTra').onclick=()=>setRe(3150);$('bTur').onclick=()=>setRe(6000);
+$('iD').onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v))setDiam(v);else syncUI()};
+$('tsl').oninput=e=>{S.T=+e.target.value;renderWP();syncUI()};
+$('bpump').onclick=()=>{S.pump=!S.pump;syncUI()};
+$('bdye').onclick=()=>{S.dyeOn=!S.dyeOn;syncUI()};$('bfill').onclick=()=>{S.dyeVol=450;setMsg('The dye reservoir is refilled to 0.45 L.')};
+$('dsl').oninput=e=>{S.dyeRate=+e.target.value;syncUI()};
+$('bpause').onclick=()=>{S.paused=!S.paused;syncUI()};
+$('chkVX').onchange=()=>setVX();
+$('bcol').onclick=()=>{const c=S.col;if(c.on){c.on=false;setMsg('Collection stopped at '+c.t.toFixed(2)+' s with '+(c.V*1e6).toFixed(1)+' mL.');return}
+ c.mode=$('cmode').value;c.target=clampN(parseFloat($('ctime').value)||10,1,120);c.tv=clampN((parseFloat($('cvol').value)||500)*1e-6,1e-5,CYLMAX);S.cyl=0;c.t=0;c.V=0;c.on=true;if(S.Qe<=0)setMsg('There is no flow to collect.')};
+$('bcemp').onclick=()=>{S.col.on=false;S.col.t=0;S.col.V=0;S.cyl=0;setMsg('The measuring cylinder is emptied and the stopwatch is reset.')};
+$('bcrec').onclick=()=>{const c=S.col;if(c.on){setMsg('Stop the collection (or wait for it to end) before recording.');return}if(!(c.V>0&&c.t>0)){setMsg('Make a collection first: start it, wait for the stopwatch to stop and then record.');return}
+ const w=water(),A=areaOf(S.D),Rec=reOf(c.V/c.t,S.D,w.nu),Rs=reOf(S.Q,S.D,w.nu);DS.sess.push({V:c.V,t:+c.t.toFixed(2),tp:true,D:S.D,T:S.T,nu:null,Qr:S.Q,vr:S.Q/A,Rer:Rs,rem:cap(classify(Rec)),Dh:null});ds='sess';$('dsSel').value='sess';sel=DS.sess.length-1;renderAll()};
+$('breset').onclick=()=>{S=mkRig();S.paused=false;S.Q=1e-5;S.D=.01;S.T=20;setDefaults();buildTube();resetDye();swLast='';syncUI();renderAll();setMsg('The experiment is reset.')};
+function setDefaults(){$('ctime').value=10;$('cvol').value=500;$('cmode').value='time';$('dspd').value='1'}
+$('dsSel').onchange=e=>{ds=e.target.value;sel=0;renderAll()};
+$('bload').onclick=()=>{const r=DS[ds][sel];if(!r)return;if(r.D>0)S.D=clampN(r.D,.006,.02);S.T=r.T!=null?clampN(r.T,0,60):20;if(r.V>0&&r.t>0)S.Q=clampN(r.V/r.t,0,QMAX);buildTube();resetDye();setMsg('Bench set to row '+(sel+1)+': D = '+(S.D*1000).toFixed(1)+' mm, Q = V / t'+(r.T==null?', water at 20 °C (the report does not give the temperature).':'.'));renderAll()};
+function syncUI(){const s=S,act=document.activeElement,set=(id,v)=>{if(act!==$(id))$(id).value=v};
+ $('bpump').textContent=s.pump?'Pump: running':'Pump: stopped';$('bpump').classList.toggle('on',s.pump);$('bpause').textContent=s.paused?'Resume':'Pause';$('bpause').classList.toggle('on',!!s.paused);
+ $('bdye').textContent=s.dyeOn?'Dye valve: open':'Dye valve: closed';$('bdye').classList.toggle('on',s.dyeOn);$('bcol').textContent=s.col.on?'Stop collection':'Start collection';$('bcol').classList.toggle('on',s.col.on);
+ $('qv').textContent=(s.Q*1e6).toFixed(1)+' mL/s';$('qsl').value=s.Q*1e6;set('iQ',+(s.Q*1e6).toFixed(2));set('iRe',+reOf(s.Q,s.D,water().nu).toFixed(0));set('iD',+(s.D*1000).toFixed(1));
+ $('tv').textContent=s.T.toFixed(1)+' °C';$('tsl').value=s.T;$('dv').textContent=s.dyeRate.toFixed(1)+' mL/min';$('dsl').value=s.dyeRate;
+ const w=water();$('wnote').textContent='ρ = '+w.rho.toFixed(1)+' kg/m³, μ = '+sci(w.mu,3)+' Pa·s, ν = '+sci(w.nu,3)+' m²/s at '+s.T.toFixed(1)+' °C. Q for Re = 2300: '+(qOfRe(2300,s.D,w.nu)*1e6).toFixed(1)+' mL/s; for Re = 4000: '+(qOfRe(4000,s.D,w.nu)*1e6).toFixed(1)+' mL/s.';
+ document.querySelectorAll('#trb button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.q-s.Q)<1e-12&&Math.abs(s.D-.01)<1e-9))}
+
+/* ---------- main loop ---------- */
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),w=vw.clientWidth,h=vw.clientHeight;
+ if(w!==lw||h!==lh){rd.setSize(w,h,false);cam.aspect=w/h;if(Math.abs(cam.aspect-_vA)>.03){const _fr=_vA===0;_vA=cam.aspect;if(_vK){go(_vK);if(_fr&&tw)tw.t=1}}cam.updateProjectionMatrix();lw=w;lh=h}
+ if(tw){tw.t=Math.min(1,tw.t+dt/.9);const e=tw.t*tw.t*(3-2*tw.t);cam.position.lerpVectors(tw.p0,tw.p1,e);ct.target.lerpVectors(tw.t0,tw.t1,e);if(tw.t>=1)tw=null}
+ ct.update();const sd=S.paused?0:dt;
+ if(sd>0){stepRig(S,sd,P);const dd=sd*dspd(),n=Math.max(1,Math.ceil(dd/.02));for(let i=0;i<n;i++)stepDye(DY,dd/n,Fdye())}
+ if(S.msg!==mm){mm=S.msg;mt=6}if(S.msg){mt-=dt;if(mt<=0){S.msg='';mm=''}}
+ update3D(sd);acc+=dt;
+ if(acc>.25){acc=0;dash();const f=flowNow(),k=[Math.round(f.Re/20),S.D,S.T,ds].join('|');if(k!==loop.k){loop.k=k;if(tab!==4)renderChart();else if(Math.abs(f.Re-(loop.re||0))>150){loop.re=f.Re;renderChart()}}}
+ rd.render(sc,cam)}
+function init(){S=mkRig();S.paused=false;S.Q=1e-5;buildTube();resetDye();buildPars();buildLabels();
+ $('trb').innerHTML=ORIG.map((r,i)=>'<button data-q="'+(r.V/r.t)+'">Run '+(i+1)+' · '+(r.V*1e6).toFixed(0)+' mL</button>').join('');
+ document.querySelectorAll('#trb button').forEach(b=>b.onclick=()=>{S.D=.01;S.T=20;buildTube();resetDye();setQ(+b.dataset.q);setMsg('Bench set to the report run: Q = V / 10 s, D = 10 mm, water at 20 °C.');renderAll()});
+ syncUI();renderAll();go('tube');tw.t=1;loop()}
+init();
+
+</script>
+<!--WS--><script>
+/* ===== Laboratory workspace layout: apparatus + observation table (left), instrument panel (right), results, graphs and notes below ===== */
+(function(){
+const CFG={"ins": [{"type": "dial", "title": "Reynolds number Re", "src": "hRe", "max": 8000, "unit": "", "dec": 0, "zones": [[0, 2300, "#2e9e5b"], [2300, 4000, "#e0a800"], [4000, 100000, "#d64545"]], "sub": "green laminar · amber transitional · red turbulent"}, {"type": "digital", "title": "Flow rate | velocity", "src": "hQ+hV"}, {"type": "digital", "title": "Flow | dye dispersion", "src": "hS+hM"}, {"type": "stopwatch", "title": "Stopwatch", "btns": [["Collect", "bcol", "go"], ["Record reading", "bcrec"], ["Empty", "bcemp"]], "src": "runtag"}, {"type": "toggles", "title": "Pump, dye and flow regime", "btns": [["@", "bpump", "go"], ["@", "bdye"], ["Refill dye", "bfill"], ["Laminar", "bLam"], ["Transitional", "bTra"], ["Turbulent", "bTur"]]}], "guide": [{"t": "Start the pump", "x": "Water flows from the constant-head tank through the glass tube.", "on": ["bpump"], "show": ["bpump"]}, {"t": "Open the dye valve", "x": "Dye is injected through a needle on the axis of the tube. Open the dye valve.", "on": ["bdye"], "show": ["bdye"]}, {"t": "Set a very small flow", "x": "Use the flow slider to give a small flow. Re is below 2300 and the dye forms a thin straight thread: <b>laminar</b> flow.", "on": ["qsl", "iQ"], "show": ["qsl", "iQ"]}, {"t": "Increase the flow slowly", "x": "Near Re ≈ 2300 to 4000 the thread starts to wave and break up: <b>transitional</b> flow.", "on": ["qsl"]}, {"t": "Increase it further", "x": "Above Re ≈ 4000 the dye mixes across the tube: <b>turbulent</b> flow.", "on": ["qsl"]}, {"t": "Measure the flow rate", "x": "Press <b>Collect</b> and time the collection of a volume. Then Q = V / t, v = Q / A and Re = v D / ν.", "on": ["bcol"], "show": ["bcol"]}, {"t": "Record the reading", "x": "Press <b>Record reading</b> and compare the regime you saw with the Re from the table and the graph.", "on": ["bcrec"], "show": ["bcrec"]}], "viva": [["What is the Reynolds number?", "Re = ρ v D / μ = v D / ν, the ratio of inertia forces to viscous forces."], ["What are the usual limits for flow in a pipe?", "Laminar below about 2300, turbulent above about 4000, and transitional in between (guidelines, not sharp limits)."], ["What did Osborne Reynolds observe?", "A thread of dye in a glass tube stays straight at low velocity and mixes across the tube at high velocity."], ["How is the velocity found?", "From the flow rate by timed collection, v = Q / A with A = π D² / 4."], ["Why does the temperature change Re?", "The viscosity of water falls as the temperature rises, so ν is smaller and Re larger at the same velocity."], ["Why does a smooth entry matter?", "Disturbances at the entry make the flow turbulent at a lower Re; a calm entry delays the transition."]], "extra": {}};
+const $=id=>document.getElementById(id),txt=id=>{const e=$(id);return e?e.textContent.trim():''};
+const num=id=>{const m=txt(id).replace(/,/g,'').match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/i);return m?parseFloat(m[0]):NaN};
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const click=id=>{const e=$(id);if(e&&!e.disabled)e.click()};
+const NS='http://www.w3.org/2000/svg',sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const jsv=c=>{try{return new Function('return ('+c+')')()}catch(e){return NaN}};
+const getn=c=>c.js?+jsv(c.js):num(c.src),gets=c=>c.js?String(jsv(c.js)):c.src.split('+').map(txt).filter(x=>x).join(' · ');
+const nice=v=>{if(!(v>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p};
+const fmt=(v,d)=>!isFinite(v)?'—':Math.abs(v)>=1000?v.toFixed(0):(+v.toFixed(d==null?(Math.abs(v)<10?2:1):d)).toString();
+/* ---------- style ---------- */
+const css=`
+#ws{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);gap:12px;padding:12px;height:calc(100vh - var(--hh,72px));min-height:640px}
+#wsL,#wsR{min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 4px 10px 0;scrollbar-width:thin}
+#ws #vw{height:clamp(300px,50vh,540px);min-height:0;flex:none}
+#wsB{padding:0 12px 12px}#wsB>.pn{margin-bottom:12px}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two2>.pn{margin-bottom:0}
+#insGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ins{border:1px solid var(--bd);border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg);min-width:0}
+.ins.full{grid-column:1/-1}.ins .it{font-size:12px;font-weight:600;color:var(--mu);text-align:center}
+.ins svg{width:100%;max-width:170px;height:auto;display:block}.ins.tall svg{max-width:120px}
+.ins .lcd{font:600 19px ui-monospace,Consolas,monospace;background:#10202e;color:#7dd3fc;border-radius:6px;padding:2px 10px;min-width:100px;text-align:center}
+.ins .dig{font:600 15px ui-monospace,Consolas,monospace;text-align:center;word-break:break-word}.ins .sb{font-size:11px;color:var(--mu);text-align:center}
+.ins .ib{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;width:100%}.ins .ib button{font-size:12px;padding:4px 7px;flex:1 1 auto}
+.ins .ib button.go{background:var(--ac);color:#fff;border-color:var(--ac)}
+#gdPn .gt{font-weight:600;font-size:14px;margin:2px 0}#gdPn .gx{font-size:13px;color:var(--tx);margin-bottom:6px}
+.gdots{display:flex;gap:4px;margin:4px 0 6px;flex-wrap:wrap}.gdots i{width:22px;height:6px;border-radius:3px;background:var(--bd);cursor:pointer}.gdots i.d{background:var(--ok)}.gdots i.c{background:var(--ac)}
+.hl{outline:3px solid #ffb300!important;outline-offset:2px;animation:hlp 1s ease-in-out 4}@keyframes hlp{50%{outline-color:transparent}}
+.tabs2{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.tabs2 button.on{font-weight:600}
+.pane2{display:none}.pane2.on{display:block}.pane2 details{border:0;padding:0}.pane2 details>summary{display:none}.pane2 .sect{border-top:1px solid var(--bd);padding-top:8px;margin-top:8px}.pane2 .sect:first-child{border:0;margin:0;padding:0}
+.viva details{border:1px solid var(--bd);border-radius:8px;padding:6px 10px;margin:6px 0}.viva summary{display:block!important;font-weight:600}
+#resSum:empty{display:none}
+@media(max-width:1000px){
+ #ws{display:flex;flex-direction:column;height:auto;min-height:0;padding:8px}
+ #wsL{display:contents}#wsR{overflow:visible;order:2;padding:0}
+ #ws #vw{order:1;height:min(52vh,420px)!important;min-height:300px!important}
+ #wsL>.pn{order:3}
+ .two2{grid-template-columns:1fr}#wsB{padding:0 8px 12px}
+}
+@media(max-width:420px){#insGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ins{padding:6px}}
+`;
+const st=el('style');st.textContent=css;document.head.appendChild(st);
+/* ---------- restructure ---------- */
+const hdr=document.querySelector('header'),grid=document.querySelector('.grid'),vw=$('vw');
+if(!grid||!vw)return;
+document.documentElement.style.setProperty('--hh',(hdr?hdr.offsetHeight+1:72)+'px');
+const lc=grid.children[0],rc=grid.children[1],title=p=>{const h=p.querySelector(':scope > h2');return h?h.textContent.trim():''};
+const wide=[];document.querySelectorAll('.wide').forEach(w=>{[...w.children].forEach(c=>{if(c.classList.contains('two'))[...c.children].forEach(k=>wide.push(k));else wide.push(c)})});
+const doc=$('doc'),ws=el('div'),wsL=el('div'),wsR=el('div'),wsB=el('div');ws.id='ws';wsL.id='wsL';wsR.id='wsR';wsB.id='wsB';ws.append(wsL,wsR);
+const below=[],obs=[],graphs=[],props=[],stations=[];let sampPn=null,dashPn=null;
+[...lc.children].forEach(c=>{if(c===vw)return;if(c.querySelector('#last'))c.classList.add('lastp');else below.push(c)});
+wide.forEach(p=>{if(p===doc)return;const t=title(p);
+ if(/^graphs|engineering graphs/i.test(t))graphs.push(p);
+ else if(/sample calc/i.test(t))sampPn=p;
+ else if(/^observations?|needle board readings|coefficients of the orifice|report values|orifice summary|enter your own readings/i.test(t))obs.push(p);
+ else props.push(p)});
+[...rc.children].forEach(c=>{if(c.querySelector('#dash'))dashPn=c});
+wsL.appendChild(vw);[...lc.children].forEach(c=>{if(c.classList&&c.classList.contains('lastp'))wsL.appendChild(c)});
+obs.forEach(p=>wsL.appendChild(p));
+/* instrument panel and guide */
+const gdPn=el('div','pn mode');gdPn.id='gdPn';const insPn=el('div','pn');insPn.id='insPn';
+wsR.append(gdPn,insPn);[...rc.children].forEach(c=>{if(c!==dashPn)wsR.appendChild(c)});
+/* below the workspace */
+const resPn=el('div','pn');resPn.id='resPn';resPn.innerHTML='<h2>Calculated results and summary</h2><div class="kv" id="resSum"></div>';
+const two=el('div','two2');if(dashPn){two.appendChild(dashPn)}
+const notePn=el('div','pn');notePn.id='notePn';notePn.innerHTML='<h2>Notes on the data</h2>';const valid=$('valid');if(valid)notePn.appendChild(valid);
+wsB.appendChild(resPn);if(dashPn)wsB.appendChild(dashPn);graphs.forEach(p=>wsB.appendChild(p));wsB.appendChild(notePn);below.forEach(p=>wsB.appendChild(p));props.forEach(p=>wsB.appendChild(p));
+const info=el('div','pn');info.id='infoPn';info.innerHTML='<h2>Theory, procedure and notes</h2><div class="tabs2" id="tabs2"></div><div id="panes2"></div>';wsB.appendChild(info);
+grid.replaceWith(ws);document.querySelectorAll('.wide').forEach(w=>w.remove());ws.after(wsB);
+/* ---------- instruments ---------- */
+const W=[];
+function head(t){return'<div class="it">'+t+'</div>'}
+function mkBtns(box,btns){if(!btns||!btns.length)return;const row=el('div','ib');btns.forEach(b=>{const x=el('button',b[2]||'',b[0]==='@'?'':b[0]);x.type='button';x.onclick=()=>click(b[1]);row.appendChild(x);if(b[0]==='@')W.push({upd(){const r=$(b[1]);if(r)x.textContent=r.textContent.trim().slice(0,28)}})});box.appendChild(row)}
+function stopwatch(c){const b=el('div','ins');b.innerHTML=head(c.title||'Stopwatch');const s=sv('svg',{viewBox:'0 0 120 120'});s.appendChild(sv('circle',{cx:60,cy:60,r:54,fill:'#fff',stroke:'#456','stroke-width':3}));for(let i=0;i<60;i++){const a=i*6*Math.PI/180,l=i%5?3:7;s.appendChild(sv('line',{x1:60+Math.sin(a)*(52-l),y1:60-Math.cos(a)*(52-l),x2:60+Math.sin(a)*52,y2:60-Math.cos(a)*52,stroke:'#345','stroke-width':i%5?1:2}))}
+ for(let i=0;i<12;i++){const a=i*30*Math.PI/180,t=sv('text',{x:60+Math.sin(a)*37,y:60-Math.cos(a)*37+4,'text-anchor':'middle','font-size':10,fill:'#234'});t.textContent=i*5;s.appendChild(t)}
+ const h=sv('line',{x1:60,y1:60,x2:60,y2:14,stroke:'#d32f2f','stroke-width':2.5,'stroke-linecap':'round'});s.append(h,sv('circle',{cx:60,cy:60,r:4,fill:'#d32f2f'}));b.appendChild(s);const l=el('div','lcd','0.00 s');b.appendChild(l);mkBtns(b,c.btns);
+ W.push({upd(){const t=getn(c);if(!isFinite(t))return;const a=(t%60)*6*Math.PI/180;h.setAttribute('x2',60+Math.sin(a)*46);h.setAttribute('y2',60-Math.cos(a)*46);l.textContent=t.toFixed(2)+' s'}});return b}
+function dial(c){const b=el('div','ins');b.innerHTML=head(c.title);const s=sv('svg',{viewBox:'0 0 160 120'}),cx=80,cy=76,r=58,mn=c.min||0;let mx=c.max;const g=sv('g',{});s.appendChild(g);const nd=sv('line',{x1:cx,y1:cy,x2:cx,y2:cy-r+8,stroke:'#d32f2f','stroke-width':3,'stroke-linecap':'round'});s.append(nd,sv('circle',{cx,cy,r:5,fill:'#d32f2f'}));b.appendChild(s);const l=el('div','lcd','—');b.appendChild(l);if(c.sub)b.appendChild(el('div','sb',c.sub));mkBtns(b,c.btns);
+ const pt=(f,rr)=>{const a=(-120+240*f)*Math.PI/180;return[cx+Math.sin(a)*rr,cy-Math.cos(a)*rr]};
+ const arc=(f1,f2,rr,col,w)=>{const p1=pt(f1,rr),p2=pt(f2,rr),big=(f2-f1)*240>180?1:0;return sv('path',{d:'M'+p1[0]+' '+p1[1]+' A'+rr+' '+rr+' 0 '+big+' 1 '+p2[0]+' '+p2[1],fill:'none',stroke:col,'stroke-width':w})};
+ function build(){g.innerHTML='';g.appendChild(arc(0,1,r,'#cbd5e0',9));(c.zones||[]).forEach(z=>g.appendChild(arc((Math.min(z[0],mx)-mn)/(mx-mn),(Math.min(z[1],mx)-mn)/(mx-mn),r,z[2],9)));for(let i=0;i<=10;i++){const f=i/10,p1=pt(f,r+7),p2=pt(f,r-(i%2?3:10));g.appendChild(sv('line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],stroke:'#345','stroke-width':i%2?1:1.6}));if(i%2===0){const q=pt(f,r-20),t=sv('text',{x:q[0],y:q[1]+3,'text-anchor':'middle','font-size':9,fill:'#234'});t.textContent=fmt(mn+f*(mx-mn));g.appendChild(t)}}const u=sv('text',{x:cx,y:cy+30,'text-anchor':'middle','font-size':10,fill:'#456'});u.textContent=c.unit||'';g.appendChild(u)}
+ build();W.push({upd(){let v=getn(c);if(!isFinite(v)){l.textContent='—';return}if(v>mx){mx=nice(v*1.05);build()}const f=Math.max(0,Math.min(1,(v-mn)/(mx-mn))),p=pt(f,r-8);nd.setAttribute('x2',p[0]);nd.setAttribute('y2',p[1]);l.textContent=fmt(v,c.dec)+' '+(c.unit||'')}});return b}
+function vertical(c){const b=el('div','ins tall'+(c.full?' full':''));b.innerHTML=head(c.title);const s=sv('svg',{viewBox:'0 0 110 200'}),x0=22,x1=56,y0=12,y1=176,cyl=c.kind==='cyl';let mx=c.max;const g=sv('g',{});s.appendChild(g);
+ const body=sv('rect',{x:x0,y:y0,width:x1-x0,height:y1-y0,fill:'#fff',stroke:'#456','stroke-width':2,rx:3}),lq=sv('rect',{x:x0+1.5,y:y1,width:x1-x0-3,height:0,fill:cyl?'#4fb3ff':'#9ec9f5',opacity:.9}),pr=sv('g',{}),ptr=sv('path',{d:'M0 0 L10 -5 L10 5 Z',fill:'#d32f2f'}),pl=sv('line',{x1:x0,y1:0,x2:x1+6,y2:0,stroke:'#d32f2f','stroke-width':1.5});pr.append(pl,ptr);ptr.setAttribute('transform','translate('+(x1+8)+',0)');
+ s.append(lq,body,g,pr);b.appendChild(s);const l=el('div','lcd','—');b.appendChild(l);mkBtns(b,c.btns);
+ function build(){g.innerHTML='';const n=Math.round(mx/c.step);for(let i=0;i<=n;i++){const y=y1-(y1-y0)*i/n,maj=n<=12||i%2===0;g.appendChild(sv('line',{x1:x1,y1:y,x2:x1+(maj?9:5),y2:y,stroke:'#345','stroke-width':maj?1.4:.8}));if(maj){const t=sv('text',{x:x1+12,y:y+3,'font-size':9,fill:'#234'});t.textContent=fmt(i*c.step);g.appendChild(t)}}const u=sv('text',{x:x0,y:192,'font-size':10,fill:'#456'});u.textContent=c.unit;g.appendChild(u)}
+ build();W.push({upd(){let v=getn(c);if(!isFinite(v)){l.textContent='—';return}if(v>mx){mx=Math.ceil(v*1.05/c.step)*c.step;build()}const f=Math.max(0,Math.min(1,v/mx)),y=y1-(y1-y0)*f;lq.setAttribute('y',y);lq.setAttribute('height',y1-y);pr.setAttribute('transform','translate(0,'+y+')');pr.style.display=cyl?'none':'';l.textContent=fmt(v,c.dec)+' '+c.unit}});return b}
+function digital(c){const b=el('div','ins'+(c.full?' full':''));b.innerHTML=head(c.title);const d=el('div','dig','—');b.appendChild(d);if(c.sub)b.appendChild(el('div','sb',c.sub));mkBtns(b,c.btns);W.push({upd(){d.textContent=gets(c)||'—'}});return b}
+function toggles(c){const b=el('div','ins full');b.innerHTML=head(c.title);mkBtns(b,c.btns);return b}
+const MK={stopwatch,dial,cyl:c=>vertical(Object.assign({kind:'cyl'},c)),scale:c=>vertical(Object.assign({kind:'scale'},c)),digital,toggles};
+insPn.innerHTML='<h2>Instruments</h2>';const ig=el('div');ig.id='insGrid';insPn.appendChild(ig);
+(CFG.ins||[]).forEach(c=>{try{ig.appendChild(MK[c.type](c))}catch(e){console.error(e)}});
+/* ---------- guided steps ---------- */
+const G=CFG.guide||[];let gi=0;const done=new Set();
+function gRender(){const s=G[gi];gdPn.innerHTML='<h2>Guided experiment <span class="chip rep">Step '+(gi+1)+' of '+G.length+'</span></h2><div class="gdots">'+G.map((_,i)=>'<i data-i="'+i+'" class="'+(i===gi?'c':done.has(i)?'d':'')+'" title="'+G[i].t+'"></i>').join('')+'</div><div class="gt">'+s.t+'</div><div class="gx">'+s.x+'</div><div class="row"><button id="gdB">Back</button><button id="gdS">Show me where</button><button id="gdN">'+(gi===G.length-1?'Restart':'Next step')+'</button></div>';
+ gdPn.querySelectorAll('.gdots i').forEach(i=>i.onclick=()=>{gi=+i.dataset.i;gRender()});$('gdB').onclick=()=>{gi=Math.max(0,gi-1);gRender()};$('gdN').onclick=()=>{done.add(gi);gi=gi===G.length-1?0:gi+1;if(gi===0)done.clear();gRender()};$('gdS').onclick=()=>show(s.show||s.on||[])}
+function show(ids){ids.forEach((id,k)=>{const e=$(id);if(!e)return;const t=e.closest('.row')||e;t.classList.add('hl');if(k===0)(e.closest('.pn')||e).scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(()=>t.classList.remove('hl'),4200)})}
+if(G.length){gRender();G.forEach((s,i)=>(s.on||[]).forEach(id=>{const e=$(id);if(!e)return;const f=()=>{if(gi===i){done.add(i);if(gi<G.length-1){gi++;gRender()}}};e.addEventListener('click',f);if(e.tagName==='SELECT'||e.tagName==='INPUT')e.addEventListener('change',f)}))}
+/* ---------- information tabs ---------- */
+const TABS=[['Objective and apparatus',/objective|title and|apparatus|specification/i],['Theory',/theory|equation|governing|different coefficients|significance|visuali[sz]ation|dye|model/i],['Procedure',/procedure/i],['Sample calculations',null],['Discussion',/discussion|possible causes|validation/i],['Conclusion',/conclusion/i],['Precautions',/precaution|assumption|limitation/i],['Data sets',/data layers|observation tables/i],['Viva questions',null]];
+const panes=$('panes2'),tb=$('tabs2'),dets=doc?[...doc.querySelectorAll(':scope > details')]:[],used=new Set(),X=CFG.extra||{};
+TABS.forEach((T,i)=>{const p=el('div','pane2');p.dataset.i=i;panes.appendChild(p);const b=el('button',i===0?'on':'',T[0]);b.type='button';b.onclick=()=>{tb.querySelectorAll('button').forEach((x,k)=>x.classList.toggle('on',k===i));panes.querySelectorAll('.pane2').forEach((x,k)=>x.classList.toggle('on',k===i))};tb.appendChild(b);if(i===0)p.classList.add('on');
+ if(T[1])dets.forEach(d=>{if(used.has(d))return;const s=d.querySelector('summary');if(s&&T[1].test(s.textContent)){used.add(d);d.open=true;const sec=el('div','sect','<h3>'+s.textContent+'</h3>');while(d.children.length>1)sec.appendChild(d.children[1]);p.appendChild(sec)}})});
+const pane=n=>panes.children[n];
+const sp=pane(3);if(sampPn){const s=sampPn.querySelector('#samp');if(s)sp.appendChild(s)}else if(X.samp)sp.innerHTML=X.samp;
+[[4,X.disc],[5,X.concl],[6,X.prec],[2,X.proc]].forEach(a=>{if(a[1]&&!pane(a[0]).children.length)pane(a[0]).innerHTML=a[1]});
+dets.forEach(d=>{if(!used.has(d)){const s=d.querySelector('summary');const sec=el('div','sect','<h3>'+(s?s.textContent:'')+'</h3>');while(d.children.length>1)sec.appendChild(d.children[1]);pane(6).appendChild(sec)}});
+if(doc)doc.remove();
+const vv=pane(8);vv.className+=' viva';vv.innerHTML='<p class="sub">Test your understanding. Click a question to see the answer.</p>'+(CFG.viva||[]).map(q=>'<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>').join('');
+TABS.forEach((T,i)=>{if(!pane(i).children.length)tb.children[i].style.display='none'});
+/* ---------- live refresh ---------- */
+let lastStats='';function tick(){W.forEach(w=>{try{w.upd()}catch(e){}});const s=$('stats');if(s&&s.innerHTML!==lastStats){lastStats=s.innerHTML;$('resSum').innerHTML=lastStats}const v=$('valid');notePn.style.display=v&&v.textContent.trim()?'':'none'}
+tick();setInterval(tick,200);window.__wsReady=true;
+})();
+
+</script><!--/WS-->
+</body></html>
