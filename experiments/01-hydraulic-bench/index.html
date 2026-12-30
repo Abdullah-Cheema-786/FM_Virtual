@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Experiment 01 — Hydraulic Bench — Flow Measurement | Syed Saqib Fluid Mechanics Lab</title>
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="../../assets/css/shell.css">
+</head>
+<body data-exp="01">
+<header><h1>Hydraulic Bench — Measurement of Volumetric Flow Rate</h1>
+<div class="sub"><span class="tag">Experiment 01</span><span class="tag">Fluid Mechanics Laboratory</span><span class="tag">Q = V / t</span><span class="tag">SI units</span></div></header>
+
+<div class="grid"><div>
+<div id="vw"><canvas id="c3"></canvas>
+<div id="views"><button data-v="ov">Overview</button><button data-v="pump">Pump &amp; sump</button><button data-v="valve">Valve &amp; nozzle</button><button data-v="tank">Measuring tank</button><button data-v="sight">Sight tube</button><button data-v="panel">Control panel</button><button data-v="top">Top</button></div>
+<div id="hud"><div><span>Timer</span><b id="hT">0.00 s</b></div><div><span>Collected</span><b id="hV">0.000 L</b></div><div><span>Flow</span><b id="hQ">0.000 L/s</b></div></div></div>
+<div class="pn"><h2>Last timed reading</h2><div id="last" class="sub">No timed collection yet. Start the timer, or use Auto collect.</div></div>
+</div><div>
+<div class="pn"><h2>Bench controls</h2>
+<div class="row"><button id="bpon">Start pump</button><button id="bpoff" class="on">Stop pump</button><button id="bdump">Dump valve: open</button></div>
+<div class="row"><label class="l">Pump speed <b id="snv"></b></label><input id="sn" type="range" min="0" max="100" step="1"></div>
+<div class="row"><label class="l">Flow control valve opening <b id="svv"></b></label><input id="sv" type="range" min="0" max="100" step="1"></div>
+<div class="row"><label class="l">Collection volume (L) <span><button data-t="1">1</button> <button data-t="2">2</button> <button data-t="5">5</button> <button data-t="10">10</button> <button data-t="20">20</button></span></label><input id="tgt" type="number" min="0.5" max="35" step="0.1"></div>
+<div class="row"><button id="bts">Start timer</button><button id="btp">Stop timer</button><button id="bauto">Auto collect</button><button id="brst">Reset</button></div>
+<div class="chk"><label><input type="checkbox" id="chkAuto" checked>Stop at target volume</label><label><input type="checkbox" id="chkRec" checked>Record trial when timer stops</label></div>
+<div class="row"><label class="l">Simulation clock speed</label><select id="tsc"><option value="1">1× (real time)</option><option value="2">2×</option><option value="5">5×</option></select></div>
+<h3>Experimental data</h3>
+<div class="row"><label class="l">Data set shown in tables and graphs</label><select id="dsSel"><option value="orig">Original report readings</option><option value="sess">My recorded trials (from the bench)</option><option value="cust">Custom readings (typed in)</option></select></div>
+<div class="row"><button id="bload">Set bench to reproduce selected trial</button></div>
+<div class="chk"><label><input type="checkbox" id="chkLab" checked>Component labels</label><label><input type="checkbox" id="chkFlow" checked>Flow indicators</label></div></div>
+<div class="pn"><h2>Live dashboard</h2><div class="sc"><table class="dash"><tbody id="dash"></tbody></table></div><div id="msg"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn"><h2>Engineering graphs</h2><div class="row" id="tabs"></div><div class="chw"><canvas id="ch"></canvas></div><div class="sc" id="cmpTxt"></div></div></div>
+
+<div class="wide"><div class="pn"><h2>Observations and flow-rate calculation</h2>
+<div class="sub" id="dsName"></div>
+<div class="sc"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<div id="valid"></div><div class="kv" id="stats"></div></div></div>
+
+<div class="wide"><div class="two">
+<div class="pn"><h2>Enter your own readings</h2>
+<div class="sub">Add a collected volume and the time measured for it. The reading is stored in the custom data set.</div>
+<div class="row"><label class="l">Collected volume (L)</label><input id="cv" type="number" min="0.01" step="0.01" placeholder="e.g. 5"></div>
+<div class="row"><label class="l">Collection time (s)</label><input id="ct" type="number" min="0.01" step="0.01" placeholder="e.g. 11.85"></div>
+<div class="row"><button id="badd">Add reading</button><button id="bcopy">Copy report trials to custom</button><button id="bclr">Clear custom</button><button id="bclrs">Clear recorded</button></div>
+<div id="cmsg" class="sub"></div></div>
+<div class="pn wr"><h2>Editable parameters</h2><div class="sc"><table class="dim"><tbody id="par"></tbody></table></div><div id="pmsg" style="font-size:12px;color:var(--bad)"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn" id="doc"><h2>Technical explanation</h2>
+<details open><summary>Objective</summary><p>To determine the volumetric flow rate delivered by a hydraulic bench by collecting a known volume of water in the measuring tank and timing the collection, and to compare the repeatability of five trials.</p></details>
+<details><summary>Theory and equations</summary>
+<p>Volumetric flow rate is the volume of fluid passing a section per unit time. For a steady flow, it is found directly from the collected volume and the collection time.</p>
+<span class="eq">Q = V / t</span>
+<p>For a flow through a circular section of diameter D, the same discharge is the product of the cross-sectional area and the mean velocity.</p>
+<span class="eq">A = πD² / 4     Q = A · V     V = Q / A     velocity head = V² / 2g</span>
+<p>Variation between trials is described by the mean, the sample standard deviation and the deviation of each trial from the mean.</p>
+<span class="eq">Q̄ = (1/n) Σ Qᵢ     s = √[ Σ (Qᵢ − Q̄)² / (n − 1) ]     deviation = (Qᵢ − Q̄) / Q̄ × 100 %</span>
+<p>Measurement uncertainty is propagated from the volume and time uncertainties. The standard error of the mean is combined with the propagated uncertainty of the readings.</p>
+<span class="eq">u(Qᵢ)/Qᵢ = √[ (u(V)/V)² + (u(t)/t)² ]     u(Q̄) = √[ (s/√n)² + Σ u(Qᵢ)² / n² ]</span></details>
+<details><summary>Apparatus</summary><p>Hydraulic bench with sump tank (160 L), centrifugal pump driven by an electric motor, flow control valve, delivery nozzle, return channel, measuring tank with stilling baffle, sight tube with graduated scale, dump valve, electrical control panel and a stopwatch. Water is circulated from the sump through the pump and valve to the nozzle, flows along the channel into the measuring tank and returns to the sump when the dump valve is opened.</p></details>
+<details><summary>Experimental procedure</summary><ol>
+<li>Check that the sump is filled and that the dump valve is open.</li>
+<li>Start the pump and open the flow control valve to the required setting. Allow the flow to settle.</li>
+<li>Close the dump valve. The level in the measuring tank starts to rise and is read on the sight-tube scale.</li>
+<li>Start the stopwatch at a convenient scale reading and stop it when the chosen volume has been collected.</li>
+<li>Record the collected volume and the time, then open the dump valve to empty the tank.</li>
+<li>Repeat for the required number of trials and calculate Q = V / t for each.</li>
+<li>Calculate the average flow rate and the variation between trials.</li></ol>
+<p>In this laboratory, steps 3 to 5 can be carried out manually with the Start timer and Stop timer buttons, or automatically with Auto collect. Original report readings can be loaded to the bench with the Set bench to reproduce selected trial button.</p></details>
+<details><summary>Data layers used in this laboratory</summary><ol>
+<li><b>Original report readings</b> — five trials exactly as recorded in the laboratory report. They are never modified.</li>
+<li><b>Recalculated values</b> — Q = V / t computed from the original V and t and compared with the reported Q. Differences are listed in the validation notes.</li>
+<li><b>Live bench data</b> — values produced by the interactive bench, the recorded trials and any readings typed in by the user.</li></ol></details>
+<details><summary>Assumptions and limitations</summary><ul>
+<li>The hydraulic bench outlet diameter is not given in the report. The diameter in the parameter table is an editable placeholder, marked as assumed, and affects only velocity and velocity head.</li>
+<li>Measuring tank footprint, tank capacity, initial sump fill and the sump geometry are assumed values used to animate water levels. They do not affect Q = V / t.</li>
+<li>The pump is represented by a simplified model in which discharge is proportional to pump speed and falls as the control valve is closed. The model constants can be edited. It is not a manufacturer pump curve.</li>
+<li>The simulated bench adds a small random fluctuation (about 0.3 %) to the flow, a stopwatch resolution of 0.01 s and a scale-reading resolution that can be edited. Operator reaction time and meniscus reading error are not simulated; they are covered through the editable uncertainty values.</li>
+<li>Pipe particles and the channel flow are visual indicators and do not represent a computed velocity field.</li>
+<li>Uncertainty values for volume and time are assumed unless confirmed from the apparatus.</li></ul></details>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/js/experiments.js"></script>
+<script src="../../assets/js/store.js"></script>
+<script src="js/lab.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<script src="js/config.js"></script>
+<script src="../../assets/js/workspace.js"></script>
+</body></html>
