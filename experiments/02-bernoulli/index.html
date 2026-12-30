@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Experiment 02 — Bernoulli\u2019s Theorem | Syed Saqib Fluid Mechanics Lab</title>
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="../../assets/css/shell.css">
+</head>
+<body data-exp="02">
+<header><h1>Bernoulli’s Theorem — Steady Flow of Water in a Tapered Duct</h1>
+<div class="sub"><span class="tag">Experiment 02</span><span class="tag">Fluid Mechanics Laboratory</span><span class="tag">p / ρg + v² / 2g + z = H</span><span class="tag">Q = V / t</span><span class="tag">Q = A v</span><span class="tag" id="runtag">Run time 0.00 s</span></div></header>
+
+<div class="grid"><div>
+<div id="vw"><canvas id="c3"></canvas>
+<div id="views"><button data-v="ov">Overview</button><button data-v="ap">Apparatus</button><button data-v="th">Venturi section</button><button data-v="mn">Manometers</button><button data-v="tp">Plan view</button><button data-v="pp">Pump and sump</button><button data-v="ct">Collection tank</button></div>
+<div id="hud"><div><span>Flow rate Q</span><b id="hQ"></b></div><div><span>Velocity at tap 1</span><b id="hV1"></b></div><div><span>Velocity at the throat</span><b id="hVt"></b></div><div><span>Static head at the throat</span><b id="hHt"></b></div><div><span>Head loss, tap 1 to 6</span><b id="hL"></b></div></div>
+<div id="hnote"></div></div>
+<div class="pn"><h2>Flow field of the test section (simplified, physics-based, CFD-style; not validated CFD)</h2><canvas id="cfd" width="900" height="268"></canvas><div class="sub" id="cfdnote"></div></div>
+</div><div>
+<div class="pn mode"><h2>Flow rate from volume and time</h2>
+<div class="row"><label class="l"><span>Collected volume V (L)</span></label><input id="fV" type="number" min="0.01" max="5" step="0.01"><label class="l"><span>Collection time t (s)</span></label><input id="fT" type="number" min="0.5" max="600" step="0.01"></div>
+<div class="row"><button id="bFn">Set the flow rate to Q = V / t</button></div>
+<div class="kv" id="fkv"></div>
+<h3>Timed collection in the measuring tank</h3>
+<div class="row"><label class="l"><span>Volume to collect (L)</span></label><input id="cTarget" type="number" min="0.05" max="4" step="0.05"><button id="bColl">Collect</button><button id="bCollStop">Stop</button><button id="bDump">Empty the tank</button></div>
+<div class="row"><label class="l"><span>Speed of the stopwatch and of the filling</span></label><select id="selSpd"><option value="1">×1 (real time)</option><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option></select></div>
+<div class="kv" id="ckv"></div>
+<div class="row"><button id="bRec">Record these readings</button></div></div>
+<div class="pn mode"><h2>Bench controls</h2>
+<div class="row"><button id="bstart" class="on">Start the pump</button><button id="bstop">Stop the pump</button><button id="breset">Reset</button></div>
+<div class="row"><label class="l"><span>Flow rate through the apparatus (flow control valve)</span><b id="qv"></b></label><input id="q" type="range" min="0" max="0.3" step="0.0005"></div>
+<div class="row"><label class="l"><span>Flow rate (L/s)</span></label><input id="iQ" type="number" min="0" max="0.3" step="0.0001"><label class="l"><span>Static head at tap 1 (mm of water)</span></label><input id="iH1" type="number" min="50" max="900" step="1"></div>
+<div class="row"><label class="l"><span>Inlet gauge pressure at tap 1</span><b id="pinv"></b></label><input id="pin" type="range" min="0.5" max="9" step="0.01"></div>
+<div class="row"><label class="l"><span>Inclination of the test section (elevation head)</span><b id="tiltv"></b></label><input id="tilt" type="range" min="0" max="15" step="0.5"></div>
+<div class="row"><label class="l"><span>Real-loss multiplier (friction and diffuser loss)</span><b id="lmv"></b></label><input id="lm" type="range" min="0" max="10" step="0.05"></div>
+<div class="row"><label class="l"><span>Water temperature</span><b id="tv"></b></label><input id="tsl" type="range" min="5" max="80" step="0.5"></div>
+<div class="row"><label class="l"><span>Position of the total-head (Pitot) probe, x (mm)</span><b id="pxv"></b></label><input id="px" type="range" min="0" max="141.5" step="0.5"><button id="pxA">Beside tap 4</button><button id="pxB">Step 10 mm</button></div></div>
+<div class="pn mode"><h2>Data set and run</h2>
+<div class="row"><label class="l"><span>Data set shown in the tables and graphs</span></label><select id="dsSel"><option value="orig">Original report data (locked)</option><option value="work">Student experimental data (editable)</option><option value="sess">Live virtual experiment data</option></select></div>
+<div class="seg5" id="runs"></div>
+<div class="row"><button id="bcal">Fit the losses to this run</button></div>
+<div class="sub" id="runnote"></div></div>
+<div class="pn"><h2>Display</h2>
+<div class="chk"><label><input type="checkbox" id="ctubes" checked>Pressure tubes</label><label><input type="checkbox" id="cideal" checked>Ideal level markers</label><label><input type="checkbox" id="cvec" checked>Velocity vectors</label><label><input type="checkbox" id="cstr" checked>Streamlines</label><label><input type="checkbox" id="clab" checked>Labels</label></div>
+<div class="row"><label class="l"><span>Colour of the water and of the flow field</span></label><select id="mode"><option value="n">Velocity (normal view)</option><option value="p">Static pressure</option><option value="v">Velocity</option></select></div></div>
+<div class="pn"><h2>Live dashboard</h2><div class="sc wr"><table class="dash"><tbody id="dash"></tbody></table></div><div id="warn"></div><div id="msg"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn"><h2>Graphs</h2><div class="row" id="tabs"></div><div class="chw"><canvas id="ch"></canvas></div><div class="sub" id="chnote"></div><div class="sc" id="cmpTxt"></div></div></div>
+
+<div class="wide"><div class="pn"><h2>Observations</h2>
+<div class="sub" id="dsName"></div>
+<h3>Readings of the selected run</h3>
+<div class="sc"><table><thead id="thA"></thead><tbody id="tbA"></tbody></table></div>
+<h3>All runs: flow rate from volume and time</h3>
+<div class="sc"><table><thead id="thB"></thead><tbody id="tbB" class="pick"></tbody></table></div><div class="row" id="toolB"></div>
+<div class="kv" id="stats"></div>
+<div id="valid"></div></div></div>
+
+<div class="wide"><div class="pn"><h2>Live bench: all stations</h2><div class="sub">Calculated by the model for the present settings of the bench (ideal and real, with the losses of the loss multiplier).</div><div class="sc"><table><thead id="thS"></thead><tbody id="tbS"></tbody></table></div></div></div>
+
+<div class="wide"><div class="two">
+<div class="pn wr"><h2>Parameters and dimensions</h2><div class="sc"><table><tbody id="par"></tbody></table></div><div id="pmsg" style="font-size:12px;color:var(--bad)"></div></div>
+<div class="pn wr"><h2>Sample calculations (original readings, run 1)</h2><div id="samp"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn" id="doc"><h2>Technical report</h2>
+<details open><summary>Title and objective</summary><p>Experiment 02: to investigate the validity of Bernoulli’s equation when it is applied to the steady flow of water in a tapered duct. The static head is read at six tapping points along a converging–diverging test section, the total head is read with a Pitot probe, and the flow rate is found by timed collection of a measured volume of water (Q = V / t). The measured heads are compared with the heads that Bernoulli’s equation predicts, and the difference is related to the head loss.</p></details>
+<details><summary>Apparatus and specifications</summary><ul>
+<li>A hydraulic bench with a pump, supply tank and volumetric (measuring) tank, and the Bernoulli apparatus (Venturi): a transparent test section with six static-pressure tappings connected to water manometers, a flow control valve at the outlet, and a total-pressure (Pitot) probe that can be traversed along the axis.</li>
+<li>Report specifications: taper angle 14°, six pressure taps, total head read at intervals of 10 mm starting 1 cm upstream of the tapered section; tap positions 0, 60.3, 68.7, 73.2, 81.1 and 141.5 mm with diameters 25, 13.9, 11.8, 10.7, 10 and 25 mm.</li>
+<li>Report runs: 1 L (0.001 m³) is collected in 9.44, 8.94, 8.72, 7.52 and 7.21 s. The temperature of the water is not stated; 20 °C is assumed.</li>
+<li>The profile between the taps is taken as straight cones of 14° (included angle), which the tap diameters fit to within 0.05 mm; the break points of the cones are derived from this angle and listed in the parameter table. The sizes of the board, the measuring tank and the resolutions of the stopwatch and of the scales are assumed values.</li></ul></details>
+<details><summary>Theory and governing equations</summary>
+<p><b>Flow rate.</b> The flow rate is measured by timing the collection of a volume of water:</p><span class="eq">Q = V / t          Q = A v          A = π D² / 4</span>
+<p>For steady, incompressible flow the continuity equation requires the same Q at every section, so the velocity at a tap is v = Q / A and it rises as the diameter falls.</p>
+<p><b>Bernoulli’s equation.</b> For steady, incompressible, frictionless flow along a streamline the total head H is constant:</p><span class="eq">H = p / ρg + v² / 2g + z = constant</span>
+<p>With the apparatus horizontal (z = 0) the static head h (the manometer reading) equals p / ρg, the dynamic head is v² / 2g, and the total head is H = h + v² / 2g. The ideal static head at any tap follows from the first tap:</p><span class="eq">h<sub>ideal, i</sub> = h<sub>1</sub> + v<sub>1</sub>² / 2g − v<sub>i</sub>² / 2g          error = ( h<sub>i</sub> − h<sub>ideal, i</sub> ) / h<sub>ideal, i</sub></span>
+<p><b>Real flow.</b> Friction and flow separation remove mechanical energy, so the total head falls in the direction of flow. The head loss between two sections is hL = H<sub>1</sub> − H<sub>2</sub>. The friction part is given by the Darcy–Weisbach equation, with f = 64 / Re for laminar flow and the Blasius value f = 0.316 / Re<sup>0.25</sup> for turbulent flow (Re &gt; 2300):</p><span class="eq">h<sub>f</sub> = f ( L / D ) ( v² / 2g )          Re = ρ v D / μ</span>
+<p>In the model the local loss in the diffuser is taken as a fraction K<sub>d</sub> of the loss of kinetic energy, K<sub>d</sub> ( v<sub>1</sub>² − v<sub>2</sub>² ) / 2g, and in the converging part as K<sub>c</sub> ( v<sub>2</sub>² − v<sub>1</sub>² ) / 2g. The sum of the friction and the local losses is multiplied by the real-loss multiplier of the controls, which can be fitted to a set of readings.</p>
+<p><b>Pitot probe.</b> The probe stops the water at its tip, so the head it reads is the total head, h<sub>0</sub> = p / ρg + v² / 2g (+ z).</p></details>
+<details><summary>Flow-rate function (volume and time)</summary><p>The controls “Flow rate from volume and time” accept a collected volume V and the time t in which it was collected and set the flow rate of the whole bench to Q = V / t, so that the velocities, heads, pressures, contours and graphs are those of that measurement. With the original runs the values are V = 1 L = 0.001 m³ and t = 9.44, 8.94, 8.72, 7.52 and 7.21 s. The same flow rate can be measured on the virtual bench: the Collect button fills the measuring tank at the flow rate of the bench, the stopwatch runs until the chosen volume has been collected, and the volume and the time that were read give Q = V / t. The time is read to the resolution of the stopwatch and the volume to the division of the scale (assumed values listed in the parameter table).</p></details>
+<details><summary>Experimental procedure</summary><ol>
+<li>Mount the apparatus on the hydraulic bench and level it. Close the flow control valve of the apparatus, remove the cap from the air bleed screw, close the bench valve and start the pump; open the bench valve slowly to fill the test section.</li>
+<li>When the apparatus is full, open the flow control valve, close the air valve with the bleed screw and replace the cap. Close the bench valve once all the air has been purged. Adjust the manometer levels by admitting air at the top through the air valve.</li>
+<li>Take the first set of readings at maximum flow. Reduce the flow until the difference in static head between tubes h<sub>1</sub> and h<sub>5</sub> is about 50 mm, and take a further set at a flow for which the difference between h<sub>1</sub> and h<sub>6</sub> is about half of the first. Record the static heads h<sub>1</sub> to h<sub>6</sub> and the flow rate by timed collection of a volume of water.</li>
+<li>With the total-pressure probe, read the total head starting 1 cm upstream of the tapered section and at intervals of 1 cm along the test section as far as the end of the diverging part.</li>
+<li>Repeat with the test section reversed to see the flow in the opposite direction.</li>
+<li>Calculate Q = V / t, the velocity at each tap v = Q / A, the dynamic head v² / 2g and the total head h + v² / 2g, and plot the heads against the distance along the duct.</li></ol></details>
+<details><summary>Results and discussion</summary><div id="disc"></div></details>
+<details><summary>Conclusion</summary><div id="concl"></div></details>
+<details><summary>Precautions and limitations</summary><ul>
+<li>Purge all air from the connecting tubes; air in a tube changes the reading and a tube whose level reaches the top of the scale does not read the head.</li>
+<li>Level the apparatus; wait until the manometer levels are steady and read them at eye level, to ±1 mm.</li>
+<li>Time a volume large enough that the timing error (about ±0.2 s for a hand-held stopwatch) is small compared with the collection time.</li>
+<li>The Pitot probe is a small disturbance in the 10 mm throat and reads the total head at its tip only.</li>
+<li>In the virtual bench the flow field is a one-dimensional model with a fixed velocity profile; the colours, vectors and streamlines are a simplified illustration and not a CFD solution. The loss coefficients, the board and tank sizes and the resolutions are assumed values.</li></ul></details>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/js/experiments.js"></script>
+<script src="../../assets/js/store.js"></script>
+<script src="js/lab.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<script src="js/config.js"></script>
+<script src="../../assets/js/workspace.js"></script>
+</body></html>
