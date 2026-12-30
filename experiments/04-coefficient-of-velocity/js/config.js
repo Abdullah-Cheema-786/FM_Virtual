@@ -1,4 +1,4 @@
-/* Guide steps, instruments and viva questions for the workspace layout (experiment 03). */
+/* Guide steps, instruments and viva questions for the workspace layout (experiment 04). */
 window.WS_CFG={
  "ins": [
   {
@@ -7,28 +7,37 @@ window.WS_CFG={
    "btns": [
     [
      "Start",
-     "bts",
+     "sw1",
      "go"
     ],
     [
      "Stop",
-     "btp"
+     "sw2"
     ],
     [
      "Reset",
-     "brst"
+     "sw3"
     ]
    ],
    "src": "hT"
   },
   {
+   "type": "scale",
+   "title": "Head h above the orifice",
+   "src": "hH",
+   "max": 500,
+   "step": 50,
+   "unit": "mm",
+   "dec": 1
+  },
+  {
    "type": "cyl",
-   "title": "Measuring cylinder",
+   "title": "Collection tank",
    "src": "hV",
-   "max": 300,
-   "step": 25,
-   "unit": "mL",
-   "dec": 0,
+   "max": 10,
+   "step": 1,
+   "unit": "L",
+   "dec": 2,
    "btns": [
     [
      "Empty",
@@ -37,62 +46,55 @@ window.WS_CFG={
    ]
   },
   {
-   "type": "scale",
-   "title": "Water level in the tank, head h",
-   "src": "hH",
-   "max": 450,
-   "step": 50,
-   "unit": "mm",
-   "dec": 0
+   "type": "digital",
+   "title": "Needle board (x, y)",
+   "src": "hC",
+   "sub": "Click the board in the 3D view to place the probe"
   },
   {
    "type": "toggles",
-   "title": "Orifice plate and water supply",
+   "title": "Jet, needles and readings",
    "btns": [
     [
-     "3 mm",
-     "o3"
-    ],
-    [
-     "6 mm",
-     "o6"
-    ],
-    [
-     "Start flow",
-     "bstart",
-     "go"
-    ],
-    [
-     "Stop flow",
-     "bstop"
+     "@",
+     "bjet"
     ],
     [
      "@",
      "bsup"
     ],
     [
-     "@",
-     "bplug"
+     "Set needles to the jet",
+     "bal"
+    ],
+    [
+     "Record needle readings",
+     "brec",
+     "go"
+    ],
+    [
+     "Record 5 heads",
+     "bser"
     ]
    ]
   }
  ],
  "guide": [
   {
-   "t": "Choose the orifice plate",
-   "x": "Select the <b>3 mm</b> or the <b>6 mm</b> plate. The plate in the tank changes and so does the area A = π d² / 4.",
+   "t": "Set the orifice",
+   "x": "Check the orifice diameter d and the diameter of the vena contracta d<sub>c</sub> (editable boxes).",
    "on": [
-    "o3",
-    "o6"
+    "dIn",
+    "dcIn"
    ],
    "show": [
-    "o3",
-    "o6"
+    "dIn",
+    "dcIn"
    ]
   },
   {
    "t": "Set the head",
-   "x": "Move the <b>head slider</b> to the water level above the orifice (the report used 0.26 to 0.39 m). Read the level on the scale.",
+   "x": "Use the head slider to choose h, the water level above the centre of the orifice.",
    "on": [
     "hs"
    ],
@@ -101,84 +103,87 @@ window.WS_CFG={
    ]
   },
   {
-   "t": "Start the water flow",
-   "x": "Press <b>Start flow</b>. A jet leaves the orifice and falls into the collection tank.",
+   "t": "Let the jet flow",
+   "x": "Make sure the orifice and the water supply are open. The jet leaves horizontally and falls in a parabola.",
    "on": [
-    "bstart"
+    "bjet",
+    "bsup"
    ],
    "show": [
-    "bstart"
+    "bjet",
+    "bsup"
    ]
   },
   {
-   "t": "Set the collection time",
-   "x": "The report collects for 20 s (3 mm) and 10 s (6 mm). Enter the time or volume in the boxes.",
+   "t": "Place the measuring needles",
+   "x": "Move the probe along the board (slider) and press <b>Set needles to the jet</b> so that the needle touches the jet.",
    "on": [
-    "stopT",
-    "stopV"
+    "pxs",
+    "bal"
    ],
    "show": [
-    "stopT",
-    "stopV"
+    "pxs",
+    "bal"
    ]
   },
   {
-   "t": "Time the collection",
-   "x": "Press <b>Start stopwatch</b>; stop it with <b>Stop stopwatch</b>. Read the volume in the cylinder.",
+   "t": "Record x and y",
+   "x": "Press <b>Record needle readings</b>. The table stores h, x (horizontal distance from the vena contracta) and y (vertical drop).",
    "on": [
-    "bts",
-    "btp"
+    "brec"
    ],
    "show": [
-    "bts",
-    "btp"
+    "brec"
    ]
   },
   {
-   "t": "Read Cd",
-   "x": "The table gives the actual discharge Q = V / t, the theoretical discharge A √(2 g h) and the coefficient of discharge Cd = Q / Qth.",
+   "t": "Repeat for 5 heads",
+   "x": "Use <b>Record 5 heads</b> or change h by hand and repeat, so that the graph of x against √(y h) has several points.",
+   "on": [
+    "bser"
+   ],
+   "show": [
+    "bser"
+   ]
+  },
+  {
+   "t": "Read Cv",
+   "x": "The table calculates v = x √( g / 2y ), v<sub>th</sub> = √( 2 g h ) and C<sub>v</sub> = v / v<sub>th</sub>, and Cd = Cc × Cv.",
    "show": [
     "thA"
-   ]
-  },
-  {
-   "t": "Repeat at five heads",
-   "x": "Change the head, repeat, and do the same with the other orifice. Then compare the two orifices in the graphs.",
-   "show": [
-    "tabs"
    ]
   }
  ],
  "viva": [
   [
-   "What is the coefficient of discharge?",
-   "Cd = actual discharge / theoretical discharge. It is always smaller than 1 because of the contraction of the jet and the friction."
+   "What is the coefficient of velocity?",
+   "Cv = actual velocity / theoretical velocity at the vena contracta, Cv = v / √( 2 g h ). It is slightly below 1."
   ],
   [
-   "What is the theoretical discharge?",
-   "Q = A √( 2 g h ), from Bernoulli’s equation for the frictionless jet leaving the orifice with v = √( 2 g h )."
+   "How do you find the actual velocity from the jet?",
+   "Horizontal motion x = v t and vertical fall y = g t² / 2 give v = x √( g / 2y )."
   ],
   [
-   "Why is the actual discharge smaller?",
-   "The jet contracts to the vena contracta (smaller area than the orifice) and viscosity reduces the velocity."
+   "How is Cv different from Cc and Cd?",
+   "Cc = A<sub>c</sub> / A (contraction of the area), Cv (loss of velocity), and Cd = Cc × Cv (discharge)."
   ],
   [
-   "Why does Q increase with the head?",
-   "Q is proportional to √h: a larger head gives a higher jet velocity."
+   "What is the vena contracta?",
+   "The section of the jet where it is narrowest, about half a diameter downstream of the orifice, where the streamlines are parallel and the pressure is atmospheric."
   ],
   [
-   "What graph gives Cd directly?",
-   "A plot of Q against √h is a straight line through the origin whose slope is Cd A √(2 g)."
+   "Why is Cv less than 1?",
+   "Friction between the water and the orifice edge and viscosity reduce the velocity below the ideal √( 2 g h )."
   ],
   [
-   "Why is Cd of the 3 mm orifice different from the 6 mm one?",
-   "Viscous effects and surface tension are relatively more important for the smaller opening, and the readings carry larger relative errors."
+   "Why must the jet be horizontal at the orifice?",
+   "So that the vertical velocity is zero at the start and y = g t² / 2 holds, with x measured from the vena contracta."
   ]
  ],
  "extra": {
-  "samp": "<p><b>3 mm orifice, trial 1 (h = 0.263 m, V = 0.000225 m³, t = 20 s)</b></p><span class=\"eq\">A = π d² / 4 = π × 0.003² / 4 = 7.069×10⁻⁶ m²</span><span class=\"eq\">Q<sub>th</sub> = A √( 2 g h ) = 7.069×10⁻⁶ × √( 2 × 9.81 × 0.263 ) = 16.06×10⁻⁶ m³/s</span><span class=\"eq\">Q<sub>actual</sub> = V / t = 0.000225 / 20 = 11.25×10⁻⁶ m³/s</span><span class=\"eq\">C<sub>d</sub> = Q<sub>actual</sub> / Q<sub>th</sub> = 11.25 / 16.06 = 0.701</span><p><b>6 mm orifice, trial 1 (h = 0.260 m, V = 0.00044 m³, t = 10 s)</b></p><span class=\"eq\">A = 2.827×10⁻⁵ m²,   Q<sub>th</sub> = 63.86×10⁻⁶ m³/s,   Q = 44.0×10⁻⁶ m³/s,   C<sub>d</sub> = 0.689</span><p>Mean C<sub>d</sub> from the five report trials: 0.709 for the 3 mm orifice and 0.682 for the 6 mm orifice.</p>",
-  "disc": "<p>For both orifices the discharge increases with the head, as Q ∝ √h. From the report readings the coefficient of discharge is 0.701 to 0.724 (mean 0.709) for the 3 mm orifice and 0.659 to 0.703 (mean 0.682) for the 6 mm orifice. Both values are in the range expected for a small sharp-edged orifice (0.60 to 0.75), and the small orifice has the slightly larger coefficient. The variation between trials comes from the reading of the volume in the cylinder (±5 mL is about 2 % of the 3 mm volume) and of the head, and from the timing. The table shows the values calculated from V, t and h next to the values printed in the report.</p>",
-  "concl": "<p>The coefficient of discharge of the orifices is below 1: about 0.71 for the 3 mm orifice and 0.68 for the 6 mm orifice. The actual discharge is therefore 68 to 71 % of the theoretical discharge. The result is nearly independent of the head in the range tested, which confirms that Q is proportional to √h.</p>",
-  "prec": "<ul><li>Wait until the head is steady before the collection and read it at eye level.</li><li>Keep the orifice plate clean and the edge sharp; a damaged edge changes Cd.</li><li>Read the volume at the bottom of the meniscus.</li><li>Use a collection time long enough for a volume that can be read to a small fraction of itself.</li><li>The jet must fall freely into the collection tank without touching the edge.</li></ul>"
+  "samp": "<p><b>Coefficient of contraction from the report (orifice d = 12 mm, vena contracta d<sub>c</sub> = 11.4 mm)</b></p><span class=\"eq\">C<sub>c</sub> = ( d<sub>c</sub> / d )² = ( 11.4 / 12 )² = 0.9025    (report: 0.902)</span><span class=\"eq\">( 11.5 / 12 )² = 0.9184    (report 0.908);   ( 11.6 / 12 )² = 0.9344    (report 0.934)</span><p><b>Worked example for the method (illustrative numbers, not report data): h = 0.300 m, x = 0.475 m, y = 0.200 m</b></p><span class=\"eq\">v = x √( g / 2y ) = 0.475 × √( 9.81 / 0.4 ) = 2.352 m/s</span><span class=\"eq\">v<sub>th</sub> = √( 2 g h ) = √( 2 × 9.81 × 0.300 ) = 2.426 m/s</span><span class=\"eq\">C<sub>v</sub> = v / v<sub>th</sub> = 2.352 / 2.426 = 0.969,    C<sub>d</sub> = C<sub>c</sub> C<sub>v</sub> = 0.9025 × 0.969 = 0.875</span><p>The report gives no head, x or y readings; they are entered by the student (or recorded from the bench) and then calculated in the same way.</p>",
+  "disc": "<p>The report gives the orifice diameter (12 mm), the diameters of the jet at the vena contracta (11.4, 11.5 and 11.6 mm) and the coefficients 0.902, 0.908 and 0.934. The values 0.902 and 0.934 are the coefficient of contraction (d<sub>c</sub> / d)²; for the middle reading the calculation gives 0.918, not 0.908. The report does not record the heads or the coordinates of the jet, so the coefficient of velocity cannot be calculated from the report and these cells are left blank. For a sharp-edged orifice the coefficient of contraction is usually 0.61 to 0.65, so the high values suggest that the jet diameter was measured close to the plane of the orifice rather than at the vena contracta. With the virtual bench the student records h, x and y and the table calculates C<sub>v</sub> (about 0.97 for the bench model) and C<sub>d</sub>.</p>",
+  "concl": "<p>The coefficient of velocity is found from the trajectory of the jet, not from diameters: C<sub>v</sub> = x / ( 2 √( y h ) ). It is close to 0.97 for a sharp-edged orifice. The coefficient of contraction follows from the diameters of the jet and of the orifice, and the coefficient of discharge is their product.</p>",
+  "prec": "<ul><li>Keep the head constant (overflow arrangement) while the needles are set.</li><li>Measure x from the vena contracta, not from the plate; y is the drop below the axis of the jet at the orifice.</li><li>Avoid very small drops: a reading error of 1 mm is a large fraction of y.</li><li>Do not calculate C<sub>v</sub> from the diameters.</li></ul>"
  }
 };

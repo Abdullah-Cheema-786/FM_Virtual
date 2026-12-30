@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Experiment 05 — Constant and Varying Head Orifice | Syed Saqib Fluid Mechanics Lab</title>
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="../../assets/css/shell.css">
+</head>
+<body data-exp="05">
+<header><h1>Coefficient of Discharge of a Small Orifice — Constant Head and Varying Head</h1>
+<div class="sub"><span class="tag">Experiment 05</span><span class="tag">Fluid Mechanics Laboratory</span><span class="tag">C<sub>d</sub> = Q actual / Q theoretical</span><span class="tag">A<sub>t</sub> dh/dt = −C<sub>d</sub> A<sub>o</sub> √(2gh)</span><span class="tag">SI units</span></div></header>
+
+<div class="grid"><div>
+<div id="vw"><canvas id="c3"></canvas>
+<div id="views"><button data-v="ov">Overview</button><button data-v="tank">Reservoir</button><button data-v="ori">Orifice plate</button><button data-v="jet">Jet</button><button data-v="col">Collection</button><button data-v="pump">Pump &amp; sump</button><button data-v="top">Top</button></div>
+<div id="hud"><div><span>Mode</span><b id="hM"></b></div><div><span>Elapsed time</span><b id="hT">0.00 s</b></div><div><span>Head h</span><b id="hH">0 mm</b></div><div><span>Collected</span><b id="hV">0 mL</b></div></div></div>
+<div class="pn"><h2>Last reading</h2><div id="last" class="sub"></div></div>
+</div><div>
+<div class="pn"><h2>Experiment mode</h2>
+<div class="seg"><button id="mC">A · Constant head</button><button id="mV">B · Varying head</button></div>
+<div class="sub" id="mdesc" style="margin-top:6px"></div></div>
+<div class="pn"><h2>Orifice</h2>
+<div class="row seg"><button id="o3">3 mm orifice</button><button id="o6">6 mm orifice</button></div>
+<div class="row"><label class="l"><span>Orifice diameter d (mm)</span><span id="dchip"></span></label><input id="dIn" type="number" min="1" max="12" step="0.1"></div>
+<div class="row"><button id="bplug">Uncover orifice</button><button id="bpause">Pause</button></div>
+<div class="row"><label class="l"><span>Simulation speed</span></label><select id="tsc"><option value="1">1× (real time)</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="20">20×</option></select></div></div>
+<div class="pn mode" id="ctlC"><h2>Mode A · Constant head</h2>
+<div class="row"><button id="cpump">Start pump</button></div>
+<div class="row"><label class="l"><span>Inlet valve opening</span><b id="cvv"></b></label><input id="cvs" type="range" min="0" max="1" step="0.01"></div>
+<div class="row"><label class="l"><span>Overflow pipe height: constant head h</span><b id="chv"></b></label><input id="chs" type="range" min="0.05" max="0.45" step="0.005"></div>
+<h3>Collection</h3>
+<div class="row"><label class="l"><span>Stopwatch ends</span></label><select id="cmode"><option value="time">At a fixed time</option><option value="vol">At a target volume</option><option value="manual">Manual stop</option></select></div>
+<div class="row"><label class="l"><span>Collection time (s)</span></label><input id="cT" type="number" min="1" max="300" step="0.5"><label class="l"><span>Target volume (mL)</span></label><input id="cV" type="number" min="10" max="900" step="5"></div>
+<div class="row"><button id="cstart">Start collection</button><button id="cstop">Stop</button><button id="cemp">Empty cylinder</button></div>
+<div class="chk"><label><input type="checkbox" id="cRec" checked>Record the trial when the stopwatch stops</label><label><input type="checkbox" id="cEmp" checked>Empty the cylinder at start</label></div></div>
+<div class="pn mode" id="ctlV"><h2>Mode B · Varying head</h2>
+<div class="row"><label class="l"><span>Initial head h₁</span><b id="vhv"></b></label><input id="vhs" type="range" min="0.1" max="0.45" step="0.005"></div>
+<div class="row"><button id="vfill">1 · Fill to h₁</button><button id="vclose">2 · Close inlet</button><button id="vstart">3 · Start drainage</button><button id="vstop">Stop</button></div>
+<div class="row"><label class="l"><span>Stop automatically at final head h₂ (m, 0 = drain fully)</span></label><input id="vstopH" type="number" min="0" max="0.45" step="0.005" value="0"></div>
+<div class="row"><button id="vrec">Record reading (h₁, h₂, t)</button></div>
+<div class="chk"><label><input type="checkbox" id="vRec" checked>Record the reading when the stopwatch stops</label></div></div>
+<div class="pn"><h2>Data</h2>
+<div class="row"><label class="l"><span>Data set shown in tables and graphs</span></label><select id="dsSel"><option value="orig">Original report data (locked)</option><option value="work">Student experimental data (editable)</option><option value="sess">Live virtual experiment data</option></select></div>
+<div class="row"><button id="bload">Set bench to selected row</button></div>
+<div class="chk"><label><input type="checkbox" id="chkLab" checked>Labels</label><label><input type="checkbox" id="chkFlow" checked>Flow indicators</label></div></div>
+<div class="pn"><h2>Live dashboard</h2><div class="sc"><table class="dash"><tbody id="dash"></tbody></table></div><div id="msg"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn"><h2>Graphs</h2><div class="row" id="tabs"></div><div class="chw"><canvas id="ch"></canvas></div><div class="sc" id="cmpTxt"></div></div></div>
+
+<div class="wide"><div class="pn"><h2>Observations</h2>
+<div class="sub" id="dsName"></div>
+<h3>A · Constant head</h3>
+<div class="sc"><table><thead id="thC"></thead><tbody id="tbC" class="pick"></tbody></table></div><div class="row" id="toolC"></div><div class="kv" id="stC"></div>
+<h3>B · Varying head</h3>
+<div class="sc"><table><thead id="thV"></thead><tbody id="tbV" class="pick"></tbody></table></div><div class="row" id="toolV"></div><div class="kv" id="stV"></div>
+<div id="valid"></div></div></div>
+
+<div class="wide"><div class="two">
+<div class="pn wr"><h2>Apparatus parameters</h2><div class="sc"><table><tbody id="par"></tbody></table></div><div id="pmsg" style="font-size:12px;color:var(--bad)"></div></div>
+<div class="pn wr"><h2>Sample calculations (first original readings)</h2><div id="samp"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn" id="doc"><h2>Technical report</h2>
+<details open><summary>Title and objective</summary><p>Experiment 05: determination of the coefficient of discharge C<sub>d</sub> of a small circular orifice under constant head and under varying head. In the constant-head method the discharge is measured directly with a measuring cylinder and a stopwatch. In the varying-head method the time taken by the water level in a draining reservoir to fall from an initial head h₁ to a final head h₂ is measured.</p></details>
+<details><summary>Apparatus and specifications</summary><ul><li>Transparent cylindrical reservoir of cross-sectional area A<sub>t</sub> = 0.0181 m² (diameter 0.152 m), with a graduated level scale and an adjustable overflow pipe.</li>
+<li>Interchangeable sharp-edged orifice plates of 3 mm (default) and 6 mm diameter, mounted on a flange at the side of the reservoir.</li>
+<li>Hydraulic bench with sump, centrifugal pump, inlet valve, supply pipe, overflow return pipe and basin return pipe.</li>
+<li>Funnel and graduated measuring cylinder, collection tank and stopwatch.</li>
+<li>Gravitational acceleration g = 9.81 m/s². Values not given in the report (reservoir height, orifice axis height, pump capacity and reading resolutions) are assumed and listed in the parameter table.</li></ul></details>
+<details><summary>Theory and governing equations</summary>
+<p>The theoretical velocity of the jet follows from Bernoulli's equation between the free surface and the jet (Torricelli's theorem), and the theoretical discharge is the product of this velocity and the orifice area.</p>
+<span class="eq">A = π d² / 4          V_th = √(2 g h)          Q_th = A √(2 g h)</span>
+<p><b>Constant head.</b> The overflow pipe holds the head constant and the inflow equals the outflow plus the overflow. The actual discharge is measured and the coefficient of discharge follows from the ratio.</p>
+<span class="eq">Q_act = V / t          C_d = Q_act / Q_th = V / ( t A √(2 g h) )</span>
+<p><b>Varying head.</b> With the inlet closed, conservation of mass for a reservoir of constant cross-sectional area A<sub>t</sub> gives</p>
+<span class="eq">A_t dh/dt = − C_d A_o √(2 g h)</span>
+<p>Separating the variables and integrating from h₁ to h₂ gives the drainage time and the head–time relation for a constant C<sub>d</sub>.</p>
+<span class="eq">t = [ 2 A_t / ( C_d A_o √(2g) ) ] ( √h₁ − √h₂ )          h(t) = ( √h₁ − C_d A_o √(2g) t / (2 A_t) )²</span>
+<span class="eq">C_d = 2 A_t ( √h₁ − √h₂ ) / ( t A_o √(2g) )</span>
+<p>The graph of t against √h is a straight line with the slope −2A<sub>t</sub> / (C<sub>d</sub> A<sub>o</sub> √(2g)), as used in the report. In this laboratory the differential equation is integrated numerically in small time steps (an exact solution for a closed inlet and a fourth-order Runge–Kutta method when there is inflow), and the result is checked against the closed-form solution above.</p>
+<p>Both methods relate to C<sub>d</sub> = C<sub>c</sub> × C<sub>v</sub>, the product of the coefficient of contraction and the coefficient of velocity.</p></details>
+<details><summary>Experimental procedure</summary><p><b>Constant head</b></p><ol>
+<li>Select the orifice and keep it covered with the thumb (the orifice shows as closed).</li>
+<li>Start the pump and open the inlet valve. Set the overflow pipe height to the required head h. The excess inflow leaves through the overflow, so the head stays constant.</li>
+<li>Uncover the orifice. Check that the inlet flow is larger than the orifice discharge, so that the water level stays at the overflow.</li>
+<li>Start the collection: the funnel moves under the jet and the stopwatch starts. Stop after the chosen time or volume.</li>
+<li>Read the volume V from the cylinder and the head h from the scale, and record V, h and t. Repeat for other heads and for the second orifice.</li></ol>
+<p><b>Varying head</b></p><ol>
+<li>Choose the initial head h₁ and press <i>Fill to h₁</i>. The orifice is covered while the reservoir fills to the overflow pipe.</li>
+<li>Press <i>Close inlet</i> so that no water enters.</li>
+<li>Press <i>Start drainage</i>: the orifice is uncovered and the stopwatch starts. The level falls continuously.</li>
+<li>Stop the stopwatch at the chosen final head (or enter it for automatic stopping) and read h₁, h₂ and t.</li>
+<li>Calculate C<sub>d</sub> from h₁, h₂ and t. C<sub>d</sub> is not calculated from the initial head and total time alone when the final head is not known.</li></ol></details>
+<details><summary>Original observation tables</summary><p>The report tables are reproduced exactly in the <i>Original report data</i> set: five constant-head readings for each orifice (volume, head, time, reported C<sub>d</sub> and the C<sub>d</sub> read from the graph) and five varying-head readings for the 3 mm orifice (head, time, reported C<sub>d</sub> and graph value). The varying-head table of the report gives one head and one time per reading but neither a final head nor a volume, so those cells are blank and C<sub>d</sub> is not recalculated for them.</p></details>
+<details><summary>Student observation tables</summary><p>The <i>Student experimental data</i> set is an editable copy of the report tables. Enter or change any reading in the table; C<sub>d</sub> is recalculated at once. Rows can be added or removed. The final head h₂ is entered to calculate the varying-head C<sub>d</sub>. Readings recorded from the simulated bench are stored separately in the <i>Live virtual experiment data</i> set.</p></details>
+<details><summary>Results and discussion</summary><div id="disc"></div></details>
+<details><summary>Conclusion</summary><p>The coefficient of discharge of a small orifice is found in the constant-head experiment from the measured discharge and the head, and in the varying-head experiment from the drainage time between two measured heads. For a given orifice the two methods are expected to give nearly the same C<sub>d</sub>, which depends on the orifice geometry and only weakly on the head. The calculated values for the report readings are shown beside the reported values in the tables; the differences between them are small for most readings and come from the rounding of the measured volumes, heads and times.</p></details>
+<details><summary>Precautions and limitations</summary><ul>
+<li>Read the head from the level scale at eye level and measure it to the axis of the orifice.</li>
+<li>Keep the inlet flow larger than the orifice discharge in the constant-head method, otherwise the level falls below the overflow pipe.</li>
+<li>Start and stop the stopwatch at the same instant as the collection starts and ends; a timing error of 0.2 s is 1 % of a 20 s collection.</li>
+<li>Remove air bubbles and keep the orifice edge clean and sharp.</li>
+<li>The model uses a constant C<sub>d</sub> for each orifice: 0.735 for 3 mm and 0.96 for 6 mm under constant head and 0.69 for 3 mm under varying head, taken from the graph values of the report. These are editable and marked as assumed.</li>
+<li>The simulated flow has a small random fluctuation (about 0.5 %) in the constant-head mode only. The varying-head drainage follows the differential equation without fluctuation.</li>
+<li>The velocity of approach is neglected, which is acceptable because the orifice area is very small compared with the reservoir area.</li>
+<li>The head readings of the report are taken to 0.01 m, so a calculated C<sub>d</sub> can differ from the reported value by about 1 %. For the 6 mm orifice reading 2 (h = 0.24 m) the discharge in the table needs a larger head than the recorded one; the reported C<sub>d</sub> of 0.940 corresponds to a head of about 0.33 m.</li></ul></details>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/js/experiments.js"></script>
+<script src="../../assets/js/store.js"></script>
+<script src="js/lab.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<script src="js/config.js"></script>
+<script src="../../assets/js/workspace.js"></script>
+</body></html>

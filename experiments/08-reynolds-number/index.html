@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Experiment 08 — Reynolds Number — Flow Regimes | Syed Saqib Fluid Mechanics Lab</title>
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="../../assets/css/shell.css">
+</head>
+<body data-exp="08">
+<header><h1>Osborne Reynolds Experiment — Laminar, Transitional and Turbulent Flow</h1>
+<div class="sub"><span class="tag">Experiment 08</span><span class="tag">Fluid Mechanics Laboratory</span><span class="tag">Re = ρ v D / μ = v D / ν</span><span class="tag">Re &lt; 2300 laminar · 2300–4000 transitional · &gt; 4000 turbulent (guideline)</span><span class="tag" id="runtag">Run time 0.00 s</span></div></header>
+
+<div class="grid"><div>
+<div id="vw"><canvas id="c3"></canvas>
+<div id="views"><button data-v="ov">Overview</button><button data-v="tube">Test tube</button><button data-v="inlet">Dye injection</button><button data-v="outlet">Outlet and valve</button><button data-v="coll">Collection</button><button data-v="bench">Bench and pump</button><button data-v="top">Plan view</button></div>
+<div id="hud"><div><span>Flow rate Q</span><b id="hQ"></b></div><div><span>Velocity v</span><b id="hV"></b></div><div><span>Reynolds number</span><b id="hRe"></b></div><div><span>Flow</span><b id="hS"></b></div><div><span>Dye dispersion</span><b id="hM"></b></div></div>
+<div id="hnote">Dye filament: simplified illustrative model, not CFD</div></div>
+<div class="pn"><h2>Flow condition</h2><div id="last" class="sub"></div></div>
+</div><div>
+<div class="pn mode"><h2>Flow</h2>
+<div class="row"><button id="bpump" class="on">Pump: running</button><button id="bpause">Pause</button><button id="breset">Reset experiment</button></div>
+<div class="row"><label class="l"><span>Flow rate set by the flow control valve</span><b id="qv"></b></label><input id="qsl" type="range" min="0" max="100" step="0.1"></div>
+<div class="row"><label class="l"><span>Flow rate Q (mL/s)</span></label><input id="iQ" type="number" min="0" max="100" step="0.1"><label class="l"><span>Target Reynolds number</span></label><input id="iRe" type="number" min="0" max="12000" step="10"></div>
+<div class="row"><label class="l"><span>Flow regime to demonstrate (sets the flow rate for the pipe and water temperature below)</span></label><div class="seg"><button id="bLam">Laminar</button><button id="bTra">Transitional</button><button id="bTur">Turbulent</button></div></div>
+<div class="row"><label class="l"><span>Report runs (V and t of the report, D = 10 mm)</span></label><div class="row" id="trb" style="margin:0"></div></div></div>
+<div class="pn mode"><h2>Test tube and water</h2>
+<div class="row"><label class="l"><span>Pipe diameter D (mm)</span></label><input id="iD" type="number" min="6" max="20" step="0.1"><label class="l"><span>Water temperature (°C)</span><b id="tv"></b></label><input id="tsl" type="range" min="0" max="60" step="0.5"></div>
+<div class="sub" id="wnote"></div></div>
+<div class="pn mode"><h2>Dye injection</h2>
+<div class="row"><button id="bdye" class="on">Dye valve: open</button><button id="bfill">Refill dye reservoir</button></div>
+<div class="row"><label class="l"><span>Dye injection rate</span><b id="dv"></b></label><input id="dsl" type="range" min="1" max="30" step="0.5"></div>
+<div class="row"><label class="l"><span>Dye animation speed (visual only)</span></label><select id="dspd"><option value="1">Real time</option><option value="0.5">Half speed</option><option value="0.25">Quarter speed</option></select></div></div>
+<div class="pn mode"><h2>Flow measurement</h2>
+<div class="row"><label class="l"><span>Collection ends</span></label><select id="cmode"><option value="time">After a set time</option><option value="vol">At a set volume</option><option value="manual">When I stop it</option></select></div>
+<div class="row"><label class="l"><span>Time t (s)</span></label><input id="ctime" type="number" min="1" max="120" step="0.5" value="10"><label class="l"><span>Volume (mL)</span></label><input id="cvol" type="number" min="10" max="1000" step="10" value="500"></div>
+<div class="row"><button id="bcol">Start collection</button><button id="bcrec">Record reading</button><button id="bcemp">Empty cylinder</button></div>
+<div class="kv" id="swk"></div></div>
+<div class="pn"><h2>Display</h2>
+<div class="chk"><label><input type="checkbox" id="chkLab" checked>Labels</label><label><input type="checkbox" id="chkVX" checked>Tube radius drawn ×3</label><label><input type="checkbox" id="chkFl" checked>Water circulation</label></div>
+<div class="row"><label class="l"><span>Data set shown in tables and graphs</span></label><select id="dsSel"><option value="orig">Original report data (locked)</option><option value="work">Student experimental data (editable)</option><option value="sess">Live virtual experiment data</option></select></div>
+<div class="row"><button id="bload">Set bench to selected row</button></div></div>
+<div class="pn"><h2>Live dashboard</h2><div class="sc"><table class="dash"><tbody id="dash"></tbody></table></div><div id="msg"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn"><h2>Graphs</h2><div class="row" id="tabs"></div><div class="chw"><canvas id="ch"></canvas></div><div class="sc" id="cmpTxt"></div></div></div>
+
+<div class="wide"><div class="pn"><h2>Observations</h2>
+<div class="sub" id="dsName"></div>
+<h3>Flow measurement</h3>
+<div class="sc"><table><thead id="thA"></thead><tbody id="tbA" class="pick"></tbody></table></div><div class="row" id="toolA"></div>
+<h3>Reynolds number and flow regime</h3>
+<div class="sc"><table><thead id="thB"></thead><tbody id="tbB" class="pick"></tbody></table></div>
+<div class="kv" id="stats"></div>
+<div id="valid"></div></div></div>
+
+<div class="wide"><div class="two">
+<div class="pn wr"><h2>Parameters</h2><div class="sc"><table><tbody id="par"></tbody></table></div><div id="pmsg" style="font-size:12px;color:var(--bad)"></div></div>
+<div class="pn wr"><h2>Sample calculations (original readings)</h2><div id="samp"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn wr"><h2>Properties of water</h2><div class="sub">Density and dynamic viscosity of liquid water at atmospheric pressure (tabulated values, interpolated between the points). The kinematic viscosity ν = μ / ρ used in Re changes by a factor of about 4 between 0 °C and 60 °C.</div><div class="sc"><table><thead id="wth"></thead><tbody id="wtb"></tbody></table></div></div></div>
+
+<div class="wide"><div class="pn" id="doc"><h2>Technical report</h2>
+<details open><summary>Title and objective</summary><p>Experiment 08: to observe laminar, transitional and turbulent flow of water in a glass pipe by injecting a thin filament of dye (the Osborne Reynolds experiment), to measure the flow rate, and to calculate the Reynolds number for each flow condition and relate it to the pattern of the dye.</p></details>
+<details><summary>Apparatus and specifications</summary><ul>
+<li>F1-20 Osborne Reynolds apparatus on a hydraulic bench: a constant-head reservoir with glass marbles at its base (to calm the inflow) and an overflow pipe, a bell-mouth entry, a horizontal glass test tube, a dye reservoir with a control valve and an injection needle on the axis of the tube, an outlet pipe with a flow control valve, a measuring cylinder, a stopwatch and a collection tank that returns the water to the sump.</li>
+<li>Specifications of the report: test pipe diameter D = 0.01 m, length L = 700 mm, area A = 7.854×10⁻⁵ m², dye reservoir capacity 0.45 L, collection time 10 s, g = 9.81 m/s².</li>
+<li>The water temperature is not recorded in the report. The water properties used by the virtual bench are tabulated values for the temperature set on the bench; the volume of the tank, the pump delivery, the diameter of the needle and the size of the measuring cylinder are assumed and are listed in the parameter table.</li></ul></details>
+<details><summary>Theory and governing equations</summary>
+<p><b>Flow rate, velocity and area.</b></p>
+<span class="eq">Q = V / t          A = π D² / 4          v = Q / A</span>
+<p><b>Reynolds number.</b> It is the ratio of inertial to viscous forces and, for a pipe, is formed with the mean velocity and the diameter:</p>
+<span class="eq">Re = ρ v D / μ = v D / ν          ν = μ / ρ          Re = 4 Q / ( π D ν )</span>
+<p><b>Classification (guideline).</b> The limits below are conventional approximate values for flow in a round pipe, not universal boundaries. The critical Reynolds number depends on the disturbances at the entry, the roughness of the wall and the vibration of the apparatus.</p>
+<ul><li>Re &lt; 2300: laminar. The dye forms a thin straight filament and the layers of water slide over one another with little mixing.</li><li>2300 ≤ Re ≤ 4000: transitional. The flow alternates between laminar and turbulent; the filament oscillates and bursts of turbulence (puffs) appear intermittently.</li><li>Re &gt; 4000: turbulent. The dye spreads rapidly across the pipe because of irregular eddies.</li></ul>
+<p><b>Velocity profile and entrance length.</b> In fully developed laminar flow the velocity is parabolic, u = 2 v ( 1 − r² / R² ), so the dye on the axis travels at twice the mean velocity. The turbulent profile is flatter (about u = 1.22 v ( 1 − r / R )<sup>1/7</sup>). The flow becomes fully developed after an entrance length of about 0.06 Re D (laminar) or 4.4 Re<sup>1/6</sup> D (turbulent); for the first reading of the report the laminar value is about 0.5 m of the 0.7 m tube.</p>
+<p><b>Water properties.</b> The kinematic viscosity falls strongly as the water warms, so the same velocity gives a larger Reynolds number in warm water. The values used here are tabulated for water at atmospheric pressure and are interpolated for any temperature between 0 and 60 °C.</p></details>
+<details><summary>Dye visualisation model</summary>
+<p>The dye is drawn as a cloud of thousands of marker particles released on the axis of the tube from the needle and carried by the flow. The model is a simplified, illustrative one and is not validated CFD.</p>
+<ul><li>Particles move with the local mean velocity of the profile (parabolic for laminar, 1/7 power law for turbulent flow), so the filament thins and straightens with the flow.</li><li>Laminar (Re &lt; 2300): no lateral motion; the filament stays thin and straight.</li><li>Transitional: the filament oscillates sideways as a travelling wave, and puffs of turbulence are created at random at the inlet at a rate that grows with Re. Inside a puff the dye is mixed partially.</li><li>Turbulent (Re &gt; 4000): a moving field of eddies and a random walk with the eddy diffusivity ε ≈ 0.067 u* R (u* = v √(f/8), f = 0.316 Re<sup>−0.25</sup>) spread the dye over the section of the pipe.</li><li>The dye dispersion shown on the bench is the root mean square radius of the particles near the outlet divided by the radius of the pipe.</li></ul>
+<p>The tube is drawn with its radius three times larger than the true value so that the dye can be seen; the check box in the display panel gives the true scale. The animation speed can be slowed down for the fast flows.</p></details>
+<details><summary>Experimental procedure</summary><ol>
+<li>Start the pump and fill the constant-head tank up to the overflow pipe.</li>
+<li>Open the dye valve and open the flow control valve a little. Wait until the filament of dye runs steadily through the tube.</li>
+<li>Collect the water in the measuring cylinder for a fixed time (10 s in the report), then read the volume V.</li>
+<li>Calculate Q = V / t, the velocity v = Q / A and the Reynolds number from the water temperature. Note whether the dye filament is straight, oscillating or mixed.</li>
+<li>Increase the flow in steps with the flow control valve and repeat. Take readings close to Re = 2300 and 4000 to see the transition.</li>
+<li>Close the valve, stop the pump and empty the cylinder. Record each observation in the table of the report.</li></ol></details>
+<details><summary>Results and discussion</summary><div id="disc"></div></details>
+<details><summary>Conclusion</summary><p>The flow in the tube is laminar at low Reynolds numbers, with a straight and stable dye filament, and becomes turbulent at high Reynolds numbers, where the dye is mixed across the section; between the two lies a transitional range in which the flow is unsteady. In the report the first reading (Re about 850) is laminar and the three others (Re about 4700 to 6900) are turbulent, in agreement with the dye observations. No reading of the report lies in the transitional range; the virtual bench allows the range between 2300 and 4000 to be explored.</p></details>
+<details><summary>Precautions and limitations</summary><ul>
+<li>Keep the tank at constant head and wait until the flow is steady before each reading; avoid vibration of the apparatus and disturbance of the water in the tank.</li>
+<li>Read the volume at eye level at the bottom of the meniscus, and start and stop the collection with the stopwatch together.</li>
+<li>Note the temperature of the water, since the viscosity depends on it.</li>
+<li>The limits 2300 and 4000 are guidelines. A pipe with a very quiet inlet can stay laminar to a much higher Re, and a disturbed inlet can become turbulent below 2300.</li>
+<li>The dye model is illustrative. It reproduces the qualitative appearance of the three regimes and the trend of the dye dispersion with Re, not the structure of real turbulence; the velocity profile is taken as fully developed along the whole tube.</li>
+<li>The diameter, the water temperature and the flow rate of the virtual bench can be set freely within the ranges given; the pump, tank and cylinder sizes are assumed values.</li></ul></details>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/js/experiments.js"></script>
+<script src="../../assets/js/store.js"></script>
+<script src="js/lab.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<script src="js/config.js"></script>
+<script src="../../assets/js/workspace.js"></script>
+</body></html>

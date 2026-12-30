@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Experiment 11 — Forced Vortex | Syed Saqib Fluid Mechanics Lab</title>
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="../../assets/css/shell.css">
+</head>
+<body data-exp="11">
+<header><h1>Forced Vortex — Free Surface Profile of Rotating Water</h1>
+<div class="sub"><span class="tag">Experiment 11</span><span class="tag">Fluid Mechanics Laboratory</span><span class="tag">z = z<sub>0</sub> + ω² r² / 2g</span><span class="tag">v = ω r</span><span class="tag">ω = 2π N / t</span><span class="tag">six needles, r = 0.11 to 0 m</span><span class="tag" id="runtag">Run time 0.00 s</span></div></header>
+
+<div class="grid"><div>
+<div id="vw"><canvas id="c3"></canvas>
+<div id="views"><button data-v="ov">Overview</button><button data-v="tank">Tank</button><button data-v="side">Surface, side view</button><button data-v="needles">Needles</button><button data-v="motor">Motor</button><button data-v="ctrl">Controller and counter</button><button data-v="top">Plan view</button><button data-v="bench">Bench</button></div>
+<div id="hud"><div><span>Angular speed ω</span><b id="hW"></b></div><div><span>Speed</span><b id="hRpm"></b></div><div><span>Revolutions / time</span><b id="hN"></b></div><div><span>Centre of the surface z<sub>0</sub></span><b id="hZ"></b></div><div><span>Rise, centre to wall</span><b id="hRise"></b></div></div>
+<div id="hnote"></div></div>
+<div class="pn"><h2>Flow condition</h2><div id="last" class="sub"></div></div>
+</div><div>
+<div class="pn mode"><h2>Rotation</h2>
+<div class="row"><button id="bRun">Motor</button><button id="bPause">Pause</button><button id="bReset">Reset experiment</button></div>
+<div class="row"><label class="l"><span>Speed set on the controller</span><b id="rv"></b></label><input id="rpmSl" type="range" min="0" max="200" step="0.5"></div>
+<div class="row"><label class="l"><span>Speed (rev/min)</span></label><input id="iRpm" type="number" min="0" max="200" step="0.1"></div>
+<div class="row"><button id="bDir">Direction</button><button id="bSteady">Reach steady state</button></div>
+<div class="row"><label class="l"><span>Speeds of the report</span></label><button id="bRep70">70 rev/min (counted)</button><button id="bRepTh">Speed of the reported h column</button></div>
+<div class="sub" id="rnote"></div></div>
+<div class="pn mode"><h2>Revolution count and stopwatch</h2>
+<div class="row"><button id="bCnt">Start the revolution count</button><button id="bCntR">Clear</button><button id="bRec">Record six needle readings</button></div>
+<div class="kv" id="swk"></div></div>
+<div class="pn mode"><h2>Tank, water and needles</h2>
+<div class="row"><label class="l"><span>Tank diameter (mm)</span></label><input id="iDia" type="number" min="120" max="400" step="5"></div>
+<div class="row"><label class="l"><span>Water depth at rest (mm)</span></label><input id="iDepth" type="number" min="30" max="180" step="1"></div>
+<div class="row"><label class="l"><span>Gravity g (m/s²)</span></label><input id="iGr" type="number" min="1" max="25" step="0.01"></div>
+<div class="row"><button id="bFill">Fill the tank</button><button id="bDrain">Drain the tank</button></div>
+<h3>Needle radii (needle 6 is on the axis)</h3><div id="nrad"></div>
+<div class="sub" id="tnote"></div></div>
+<div class="pn"><h2>Display</h2>
+<div class="chk"><label><input type="checkbox" id="chkNeedle" checked>Needles</label><label><input type="checkbox" id="chkRings">Radius rings</label><label><input type="checkbox" id="chkVec">Velocity vectors</label><label><input type="checkbox" id="chkTr" checked>Tracers</label><label><input type="checkbox" id="chkTh">Theoretical surface</label><label><input type="checkbox" id="chkExp">Experimental surface</label><label><input type="checkbox" id="chkLab" checked>Labels</label></div>
+<div class="sub">The blue grid is the paraboloid at the speed of the data set shown, the orange grid is the profile through its measured heights, both placed on the centre of the present surface. The tracers turn with the water.</div>
+<div class="row"><label class="l"><span>Data set shown in tables and graphs</span></label><select id="dsSel"><option value="orig">Original report data (locked)</option><option value="work">Student experimental data (editable)</option><option value="sess">Live virtual experiment data</option></select></div>
+<div class="row"><button id="bload">Set bench to the selected record</button></div></div>
+<div class="pn"><h2>Live dashboard</h2><div class="sc wr"><table class="dash"><tbody id="dash"></tbody></table></div><div id="msg"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn"><h2>Graphs</h2><div class="row"><div class="row" id="tabs" style="margin:0"></div></div><div class="chw"><canvas id="ch"></canvas></div><div class="sc" id="cmpTxt"></div></div></div>
+
+<div class="wide"><div class="pn"><h2>Observations</h2>
+<div class="sub" id="dsName"></div>
+<h3>Needle readings, revolution count and speed</h3>
+<div class="sc"><table><thead id="thA"></thead><tbody id="tbA" class="pick"></tbody></table></div><div class="row" id="toolA"></div>
+<h3>Velocity, acceleration and height of the free surface</h3>
+<div class="sc"><table><thead id="thB"></thead><tbody id="tbB" class="pick"></tbody></table></div>
+<div class="kv" id="stats"></div>
+<div id="valid"></div></div></div>
+
+<div class="wide"><div class="two">
+<div class="pn wr"><h2>Parameters</h2><div class="sc"><table><tbody id="par"></tbody></table></div><div id="pmsg" style="font-size:12px;color:var(--bad)"></div></div>
+<div class="pn wr"><h2>Sample calculations (original readings)</h2><div id="samp"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn" id="doc"><h2>Technical report</h2>
+<details open><summary>Title and objective</summary><p>Experiment 11: forced vortex. To determine the shape of the free surface of water that rotates together with its container at a constant angular speed, to measure the height of the surface above its lowest point at six radii with measuring needles, and to compare the measured profile with the paraboloid h = ω² r² / 2g predicted by the theory.</p></details>
+<details><summary>Apparatus and specifications</summary><ul>
+<li>A cylindrical transparent tank on a rotating base plate driven through a shaft by an electric motor with a variable-speed controller, a stirrer at the centre, a fixed gantry carrying six measuring needles at the radii 0.11, 0.09, 0.07, 0.05, 0.03 and 0 m (the last on the axis), a graduated vertical scale, a revolution counter and stopwatch, a supply from the bench pump, a drain valve and a collection tank.</li>
+<li>Specifications of the report: needle radii 0.11, 0.09, 0.07, 0.05, 0.03 and 0 m; 70 revolutions counted in 60 s; needle readings h<sub>m</sub> = 0.116, 0.132, 0.146, 0.156, 0.159 and 0.161 m; heights above the centre hd = 0.045, 0.029, 0.015, 0.005, 0.002 and 0 m; reported theoretical heights 0.0425, 0.0285, 0.0172, 0.0088, 0.0032 and 0 m; g = 9.81 m/s².</li>
+<li>The diameter and wall height of the tank, the water depth, the height of the needle bar, the motor and the collection tank of the virtual bench are assumed values; they are listed in the parameter table and can be changed.</li></ul></details>
+<details><summary>Theory and governing equations</summary>
+<p><b>Rigid-body rotation.</b> After the spin-up, the water turns with the tank as a solid body with the angular speed ω. The tangential velocity and the centrifugal acceleration at the radius r are</p><span class="eq">v = ω r          a = ω² r          ω = 2π N / t = 2π f</span>
+<p><b>Pressure and free surface.</b> In the radial direction the pressure gradient supplies the centripetal force; in the vertical direction the pressure is hydrostatic:</p><span class="eq">∂p/∂r = ρ ω² r          ∂p/∂z = − ρ g</span>
+<p>The free surface is a surface of constant (atmospheric) pressure, so dp = 0 on it: ρ ω² r dr − ρ g dz = 0, which integrates to the paraboloid</p><span class="eq">z = z<sub>0</sub> + ω² r² / 2g          h = z − z<sub>0</sub> = ω² r² / 2g</span>
+<p><b>Conservation of volume.</b> The water is not added or removed while the tank turns. For a tank of radius R and a rest depth H, the volume under the paraboloid equals the volume at rest:</p><span class="eq">π R² H = ∫<sub>0</sub><sup>R</sup> ( z<sub>0</sub> + k r² ) 2π r dr = π R² ( z<sub>0</sub> + k R² / 2 )          k = ω² / 2g</span><span class="eq">z<sub>0</sub> = H − ω² R² / 4g          z<sub>wall</sub> = H + ω² R² / 4g</span>
+<p>The centre of the surface falls and the wall rises by the same amount, ω² R² / 4g. When z<sub>0</sub> would be negative, the paraboloid reaches the floor at r<sub>0</sub> and the central part of the floor is dry; then V = ( π k / 2 ) ( R² − r<sub>0</sub>² )² gives r<sub>0</sub>. If the wall level reaches the rim, the water above it spills.</p>
+<p><b>Why the velocity increases with the radius.</b> In rigid rotation every particle completes one turn in the same time, but a particle at a larger radius travels a longer circle, so v = ω r. <b>Why the surface is parabolic.</b> The required centripetal pressure gradient grows with r (∂p/∂r = ρ ω² r), so the surface must slope more steeply further from the axis, dz/dr = ω² r / g. <b>Why the centre is depressed.</b> The pressure on a level z below the surface must exceed atmospheric by ρ g ( z<sub>s</sub> − z ), and at larger radii it must be larger still because of the centrifugal term; the water therefore moves outwards and upwards until the surface is a paraboloid, and since the volume is constant the centre falls and the wall rises.</p>
+<p><b>Reduction of the measurements.</b> The needle readings h<sub>m</sub> are measured from the needle bar down to the surface. The height of the surface above the axis is hd = h<sub>c</sub> − h<sub>m</sub>, where h<sub>c</sub> is the reading of the needle on the axis. The theory gives h = ω² r² / 2g; the difference hd − h is expressed in mm and in per cent of h. A least-squares parabola through the origin, h = k r², gives the speed ω = √( 2g k ) of the measured profile. A line of ln hd against ln r has the slope 2 for an exact paraboloid.</p>
+<p><b>Uncertainty.</b> With a reading resolution δ = 1 mm, the uncertainty of hd is √2 δ; an error of one revolution in N changes ω and h by 1 / N and 2 / N.</p></details>
+<details><summary>Flow visualisation and 3D model</summary><p>The free surface of the 3D model is a mesh of 44 rings and 72 sectors whose heights are calculated every frame from z = z<sub>0</sub> + ω² r² / 2g, with z<sub>0</sub> from the conservation of volume for the actual tank diameter, depth and speed (dry floor and spilling included). The tank turns with the angle of the motor; the water turns with a first-order lag (spin-up). The tracer particles on and below the surface, the spoke pattern on the surface and the marks on the floor turn with the water, and the arrows show the tangential velocity v = ω r at the needles. The needles are fixed to the laboratory frame and hang from the needle bar to the surface. The model is a simplified physics-based illustration; it does not include secondary flows, turbulence or the meniscus.</p></details>
+<details><summary>Experimental procedure</summary><ol>
+<li>Fill the tank to the chosen depth with water and check that the needle bar is level.</li>
+<li>Set the needles at the radii 0.11, 0.09, 0.07, 0.05 and 0.03 m; the sixth needle is on the axis.</li>
+<li>Start the motor and increase the speed with the controller to the chosen value. Wait until the water rotates with the tank and the surface has become steady.</li>
+<li>Count the revolutions of the tank during a measured time (70 revolutions in 60 s in the report) and calculate ω = 2π N / t.</li>
+<li>Lower each needle until its tip just touches the surface and read h<sub>m</sub> on the scale. Read the needle on the axis as the datum h<sub>c</sub>.</li>
+<li>Calculate hd = h<sub>c</sub> − h<sub>m</sub>, the theoretical h = ω² r² / 2g, and compare; calculate v = ω r and a = ω² r. Repeat at other speeds.</li></ol></details>
+<details><summary>Results and discussion</summary><div id="disc"></div></details>
+<details><summary>Conclusion</summary><p>The free surface of water rotating as a forced vortex is a paraboloid, h = ω² r² / 2g: the measured height above the centre rises from 2 mm at r = 0.03 m to 45 mm at r = 0.11 m, increasing faster than linearly with the radius, and the tangential velocity v = ω r increases linearly with the radius. The measured profile is higher than the paraboloid of the counted speed ω = 2π × 70 / 60 = 7.33 rad/s and fits the paraboloid of ω ≈ 8.4 rad/s, as does the theoretical column of the report (ω ≈ 8.3 rad/s); the printed angular speed of 1.167 is the number of revolutions per second, not ω. Volume conservation puts the centre of the surface below and the wall above the rest level by ω² R² / 4g.</p></details>
+<details><summary>Precautions and limitations</summary><ul>
+<li>Take the readings only after the water rotates with the tank; during the spin-up the profile is flatter than the steady one.</li>
+<li>Touch the surface with the needle tip gently and read at eye level; the meniscus and the surface tension affect the reading by about a millimetre.</li>
+<li>Count the revolutions over a long enough time, preferably during the readings, since an error of one revolution is 1.4 % in N = 70.</li>
+<li>Keep the tank centred on the axis; an eccentric or tilted tank makes the surface unsymmetric.</li>
+<li>In the virtual bench the water reaches rigid rotation exactly, the surface is the ideal paraboloid and the needles read it to the resolution of the scale; the lag of the spin-up, the dimensions of the tank and the needle bar are assumed values.</li></ul></details>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/js/experiments.js"></script>
+<script src="../../assets/js/store.js"></script>
+<script src="js/lab.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<script src="js/config.js"></script>
+<script src="../../assets/js/workspace.js"></script>
+</body></html>

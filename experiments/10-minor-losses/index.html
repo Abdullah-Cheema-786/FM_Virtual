@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Experiment 10 — Minor Losses in Pipe Fittings | Syed Saqib Fluid Mechanics Lab</title>
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="../../assets/css/shell.css">
+</head>
+<body data-exp="10">
+<header><h1>Minor Losses in Pipe Fittings — Head Loss and Loss Factor K</h1>
+<div class="sub"><span class="tag">Experiment 10</span><span class="tag">Fluid Mechanics Laboratory</span><span class="tag">h<sub>m</sub> = K ( v² / 2g )</span><span class="tag">K = h<sub>m</sub> / ( v² / 2g )</span><span class="tag">six fittings, D = 19.6 mm</span><span class="tag" id="runtag">Run time 0.00 s</span></div></header>
+
+<div class="grid"><div>
+<div id="vw"><canvas id="c3"></canvas>
+<div id="views"><button data-v="ov">Overview</button><button data-v="fit">Fitting</button><button data-v="mano">Manometer</button><button data-v="tank">Supply tank</button><button data-v="outlet">Valve and measuring tank</button><button data-v="bench">Bench and pump</button><button data-v="top">Plan view</button></div>
+<div id="hud"><div><span>Flow rate Q</span><b id="hQ"></b></div><div><span>Velocity v</span><b id="hV"></b></div><div><span>Reynolds number</span><b id="hRe"></b></div><div><span>Loss factor K</span><b id="hK"></b></div><div><span>Head loss Δh</span><b id="hH"></b></div></div>
+<div id="leg"></div><div id="hnote"></div></div>
+<div class="pn"><h2>Flow condition</h2><div id="last" class="sub"></div></div>
+</div><div>
+<div class="pn mode"><h2>Fitting under test</h2>
+<div id="fitb"><button data-f="mitre" class="on">Mitre bend</button><button data-f="elbow">Elbow bend</button><button data-f="short">Short bend</button><button data-f="long">Long bend</button><button data-f="enl">Sudden enlargement</button><button data-f="con">Sudden contraction</button></div>
+<div class="row"><label class="l"><span>Pipe diameter D (mm)</span></label><input id="iD" type="number" min="10" max="40" step="0.1"></div>
+<div class="row" id="gAng"><label class="l"><span>Deflection angle of the mitre (°)</span></label><input id="iAng" type="number" min="30" max="90" step="1"></div>
+<div class="row" id="gRb"><label class="l"><span>Centreline radius of the bend (mm)</span></label><input id="iRb" type="number" min="15" max="150" step="1"></div>
+<div class="row" id="gDb"><label class="l"><span>Diameter of the larger pipe D₂ (mm)</span></label><input id="iDb" type="number" min="15" max="60" step="0.5"></div>
+<div class="row"><label class="l"><span>Tap before the fitting (mm)</span></label><input id="idu" type="number" min="80" max="250" step="5"><label class="l"><span>Tap after the fitting (mm)</span></label><input id="idd" type="number" min="80" max="250" step="5"></div>
+<div class="sub" id="fnote"></div></div>
+<div class="pn mode"><h2>Flow</h2>
+<div class="row"><button id="bpump" class="on">Pump: running</button><button id="bpause">Pause</button><button id="breset">Reset experiment</button></div>
+<div class="row"><label class="l"><span>Flow rate set by the flow control valve</span><b id="qv"></b></label><input id="qsl" type="range" min="0" max="300" step="0.5"></div>
+<div class="row"><label class="l"><span>Flow rate Q (mL/s)</span></label><input id="iQ" type="number" min="0" max="300" step="0.1"></div>
+<div class="row"><label class="l"><span>Report runs (V = 0.001 m³ and the reported time; D = 19.6 mm)</span></label><div class="row" id="trb" style="margin:0"></div></div>
+<div class="sub" id="qnote"></div></div>
+<div class="pn mode"><h2>Water</h2>
+<div class="row"><label class="l"><span>Water temperature (thermometer)</span><b id="tv"></b></label><input id="tsl" type="range" min="0" max="60" step="0.5"></div>
+<div class="row"><label class="l"><span>Dynamic viscosity μ (mPa·s)</span></label><input id="imu" type="number" min="0.2" max="5" step="0.001"><button id="bmuT">Use the value for the temperature</button></div>
+<div class="sub" id="wnote"></div></div>
+<div class="pn mode"><h2>Manometer</h2>
+<div class="row"><label class="l"><span>Mean level of the two columns (air valve and hand pump)</span><b id="mv"></b></label><input id="msl" type="range" min="0.15" max="0.4" step="0.005"></div>
+<div class="sub" id="mnote"></div></div>
+<div class="pn mode"><h2>Flow measurement</h2>
+<div class="row"><label class="l"><span>Collection ends</span></label><select id="cmode"><option value="vol">At a set volume</option><option value="time">After a set time</option><option value="manual">When I stop it</option></select></div>
+<div class="row"><label class="l"><span>Volume (mL)</span></label><input id="cvol" type="number" min="50" max="2000" step="50" value="1000"><label class="l"><span>Time t (s)</span></label><input id="ctime" type="number" min="1" max="300" step="0.5" value="10"></div>
+<div class="row"><button id="bcol">Start collection</button><button id="bcrec">Record reading</button><button id="bcemp">Empty tank</button></div>
+<div class="kv" id="swk"></div></div>
+<div class="pn"><h2>Flow visualisation</h2>
+<div class="chk"><label><input type="checkbox" id="chkFl" checked>Water circulation and tracers</label><label><input type="checkbox" id="chkStr">Streamlines</label><label><input type="checkbox" id="chkVec">Velocity vectors</label></div>
+<div class="row"><label class="l"><span>Colour of the water and the tracers</span></label><select id="selCol"><option value="off">None</option><option value="pressure">Piezometric head</option><option value="velocity">Velocity</option></select><label class="l"><span>Animation speed</span></label><select id="selAnim"><option value="1">Real time</option><option value="0.5">Half speed</option><option value="0.25">Quarter speed</option></select></div>
+<div class="sub">The tracers, streamlines and recirculation zones follow a simplified physics-based model of the flow (continuity, a bend secondary flow and separation zones sized by the loss factor). They are illustrative and are not a CFD solution.</div></div>
+<div class="pn"><h2>Display and data</h2>
+<div class="chk"><label><input type="checkbox" id="chkLab" checked>Labels</label><label><input type="checkbox" id="chkVX" checked>Pipe radius enlarged</label></div>
+<div class="row"><label class="l"><span>Data set shown in tables and graphs</span></label><select id="dsSel"><option value="orig">Original report data (locked)</option><option value="work">Student experimental data (editable)</option><option value="sess">Live virtual experiment data</option></select></div>
+<div class="row"><button id="bload">Set bench to selected row</button></div></div>
+<div class="pn"><h2>Live dashboard</h2><div class="sc"><table class="dash"><tbody id="dash"></tbody></table></div><div id="msg"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn"><h2>Graphs</h2><div class="row"><div class="row" id="tabs" style="margin:0"></div></div><div class="chw"><canvas id="ch"></canvas></div><div class="sc" id="cmpTxt"></div></div></div>
+
+<div class="wide"><div class="pn"><h2>Observations</h2>
+<div class="sub" id="dsName"></div>
+<h3>Readings and flow measurement (fitting on the bench)</h3>
+<div class="sc"><table><thead id="thA"></thead><tbody id="tbA" class="pick"></tbody></table></div><div class="row" id="toolA"></div>
+<h3>Loss factor, Reynolds number and comparison with the reference</h3>
+<div class="sc"><table><thead id="thB"></thead><tbody id="tbB" class="pick"></tbody></table></div>
+<div class="kv" id="stats"></div>
+<h3>Summary of the six fittings</h3>
+<div class="sc"><table><thead id="thS"></thead><tbody id="tbS"></tbody></table></div>
+<div id="valid"></div></div></div>
+
+<div class="wide"><div class="two">
+<div class="pn wr"><h2>Parameters</h2><div class="sc"><table><tbody id="par"></tbody></table></div><div id="pmsg" style="font-size:12px;color:var(--bad)"></div></div>
+<div class="pn wr"><h2>Sample calculations (original readings)</h2><div id="samp"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn wr"><h2>Properties of water</h2><div class="sub">Density and dynamic viscosity of liquid water at atmospheric pressure (tabulated values, interpolated between the points).</div><div class="sc"><table><thead id="wth"></thead><tbody id="wtb"></tbody></table></div></div></div>
+
+<div class="wide"><div class="pn" id="doc"><h2>Technical report</h2>
+<details open><summary>Title and objective</summary><p>Experiment 10: to determine the head loss and the loss factor K of six pipe fittings (mitre bend, elbow bend, short bend, long bend, sudden enlargement and sudden contraction) from the difference of the piezometer levels before and after each fitting, and to compare the results with the values of the literature quoted in the report.</p></details>
+<details><summary>Apparatus and specifications</summary><ul>
+<li>A hydraulic bench with a supply tank and a centrifugal pump, a straight transparent pipe line into which each of the six fittings is fitted in turn, two pressure tappings (before and after the fitting) joined by tubes to a differential manometer with a common air space (air valve and hand pump), a flow control valve, a measuring tank, a stopwatch and a thermometer.</li>
+<li>Specifications of the report: pipe diameter D = 0.0196 m, reported area 3.02×10⁻⁴ m² (π D² / 4 = 3.017×10⁻⁴ m²), collected volume 0.001 m³ in each reading, five readings (flow rates 1.054, 1.377, 1.669, 1.852 and 2.273×10⁻⁴ m³/s) and six fittings.</li>
+<li>The temperature of the water is not recorded in the report. The positions of the taps, the radii of the bends, the second pipe diameter of the enlargement and contraction, the supply tank, the pump, the measuring tank and the manometer resolution of the virtual bench are assumed values; they are listed in the parameter table and can be changed.</li></ul></details>
+<details><summary>Theory and governing equations</summary>
+<p><b>Flow rate, area and velocity.</b></p><span class="eq">Q = V / t          A = π D² / 4          v = Q / A</span>
+<p><b>Minor loss and loss factor.</b> The head lost in a fitting is proportional to the velocity head of the pipe,</p><span class="eq">h<sub>m</sub> = K ( v² / 2g )          K = h<sub>m</sub> / ( v² / 2g )</span>
+<p>The head loss is taken as the difference of the piezometer levels before and after the fitting, h<sub>m</sub> = Δh = h₁ − h₂, as in the report. The pressure drop is Δp = ρ g Δh. The Reynolds number is Re = ρ v D / μ = v D / ν.</p>
+<p><b>Sudden enlargement.</b> The Borda-Carnot loss is h<sub>L</sub> = ( v₁ − v₂ )² / 2g, which, referred to the velocity head of the smaller pipe, gives K = ( 1 − A₁ / A₂ )².</p>
+<p><b>Sudden contraction.</b> The stream contracts to a vena contracta of area C<sub>c</sub> A₂ and expands again; the loss is h<sub>L</sub> = ( 1 / C<sub>c</sub> − 1 )² v₂² / 2g. The virtual bench uses the contraction coefficient C<sub>c</sub> = 0.62 + 0.38 ( A₂ / A₁ )³, an empirical relation; the second diameter is assumed.</p>
+<p><b>Bends.</b> The loss of a bend consists of the friction of the wall and the loss of the secondary flow and of the separation at the inner wall behind the bend; it depends mostly on the ratio of the radius of curvature to the diameter. No exact formula is given; the measured values of K are compared with the ranges quoted in the report (mitre 1.5 – 10, elbow 0.8 – 0.9, short bend 1.2 – 1.5, long bend 0.2 – 0.4, contraction 0.3 – 0.5). For the virtual bench, the measured mean K of each fitting is scaled when its geometry is changed: with the deflection angle of the mitre by a relation of the Weisbach form, with the radius of the bends by a correlation of the form K = 0.131 + 0.163 ( D / R )<sup>3.5</sup>, and with the diameter ratio of the enlargement and contraction by the formulas above.</p>
+<p><b>Uncertainty.</b> With a reading resolution of 1 mm in Δh, the uncertainty of K is 0.001 / ( v² / 2g ); it is largest at the low flow rates and for the fittings with a small loss.</p>
+<p><b>Why the loss occurs.</b> In a bend the flow is deflected and a pressure gradient across the pipe produces a secondary flow (two counter-rotating vortices); behind a sharp bend the flow separates from the inner wall and a recirculation zone forms. In a sudden enlargement the stream separates at the step and leaves eddies in the corner before it fills the larger pipe; in a sudden contraction the stream contracts to a vena contracta, and eddies form in the corner before the contraction and at the wall behind it. The kinetic energy of these eddies is dissipated into heat.</p></details>
+<details><summary>Flow visualisation</summary><p>The tracers, streamlines, velocity vectors and colours of the 3D model follow a simplified physics-based model: the mean velocity is v = Q / A in the pipe and v ( A / A<sub>stream</sub> ) where the stream contracts or expands, the profile across the pipe is parabolic below Re = 2300 and flatter above it, the velocity in a bend is higher at the inner wall (a free-vortex pattern), the cross-section rotates in the bend and downstream of it (secondary flow), and closed loops of slow tracers show the recirculation zones whose size increases with K. The pressure head is shown with a drop of h<sub>m</sub> across the fitting. The model is illustrative; it is not a CFD solution and not a validated flow field.</p></details>
+<details><summary>Experimental procedure</summary><ol>
+<li>Fit the fitting to be tested between the inlet and the outlet pipes. Start the pump, fill the supply tank and remove the air from the pipe line and from the connecting tubes.</li>
+<li>Adjust the air valve and the hand pump so that the two manometer columns stand at a convenient level in the middle of the scale.</li>
+<li>Set the flow rate with the flow control valve. When the levels are steady, read h₁ and h₂.</li>
+<li>Collect 1 litre of water in the measuring tank and read the time with the stopwatch; read the temperature of the water.</li>
+<li>Repeat for at least five flow rates and for each of the six fittings.</li>
+<li>Calculate Q, v, v² / 2g, Δh and K; plot Δh against v² / 2g (the slope is K) and compare K with the literature values.</li></ol></details>
+<details><summary>Results and discussion</summary><div id="disc"></div></details>
+<details><summary>Conclusion</summary><p>The head loss of every fitting increases with the square of the flow rate, and the loss factor K = Δh / ( v² / 2g ) is approximately constant for each fitting at the Reynolds numbers of the report (turbulent flow). The mitre bend and the short bend have the largest losses, the elbow bend and the long bend the smallest, as the flow separation and the secondary flow suggest. The values of the report for the mitre bend and the contraction lie inside the quoted literature ranges. For the enlargement and the contraction the difference of the piezometer levels contains the change of the velocity head, so their reported K cannot be compared with the formulas unless the second diameter is known; the pipe friction between the taps is not subtracted for any fitting, and the uncertainty of K from the reading resolution is large for the long and elbow bends.</p></details>
+<details><summary>Precautions and limitations</summary><ul>
+<li>Remove all air from the pipe line and the connecting tubes; air bubbles change the manometer readings.</li>
+<li>Wait until the manometer levels are steady and read them at the bottom of the meniscus at eye level.</li>
+<li>Take the readings with the same positions of the taps for all flow rates; a tap in the region of separation reads a wrong pressure.</li>
+<li>The loss factor K of a fitting depends on its exact geometry, the roughness and the Reynolds number; the values are not universal.</li>
+<li>In the virtual bench the manometer shows exactly the modelled loss (rounded to the scale resolution), the loss factor is constant with the flow rate, and the pipe radius is drawn enlarged for visibility; the lengths are to scale. The pressure head is drawn with a step across the fitting and without the friction of the straight pipe.</li></ul></details>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/js/experiments.js"></script>
+<script src="../../assets/js/store.js"></script>
+<script src="js/lab.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<script src="js/config.js"></script>
+<script src="../../assets/js/workspace.js"></script>
+</body></html>

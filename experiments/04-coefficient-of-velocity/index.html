@@ -1,34 +1,38 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Experiment 03 — Two Small Orifices — Coefficient of Discharge | Syed Saqib Fluid Mechanics Lab</title>
+<title>Experiment 04 — Coefficient of Velocity and Contraction of Small Orifice | Syed Saqib Fluid Mechanics Lab</title>
 <link rel="stylesheet" href="css/lab.css">
 <link rel="stylesheet" href="../../assets/css/shell.css">
 </head>
-<body data-exp="03">
-<header><h1>Two Small Orifices — Coefficient of Discharge</h1>
-<div class="sub"><span class="tag">Experiment 03</span><span class="tag">Fluid Mechanics Laboratory</span><span class="tag">Cd = Q actual / Q theoretical</span><span class="tag">SI units</span></div></header>
+<body data-exp="04">
+<header><h1>Coefficient of Velocity of a Small Orifice — Jet Trajectory Method</h1>
+<div class="sub"><span class="tag">Experiment 04</span><span class="tag">Fluid Mechanics Laboratory</span><span class="tag">C<sub>v</sub> = V actual / V theoretical</span><span class="tag">C<sub>c</sub> = (d<sub>c</sub> / d)²</span><span class="tag">C<sub>d</sub> = C<sub>c</sub> · C<sub>v</sub></span></div></header>
 
 <div class="grid"><div>
 <div id="vw"><canvas id="c3"></canvas>
-<div id="views"><button data-v="ov">Overview</button><button data-v="tank">Tank &amp; scales</button><button data-v="ori">Orifice plate</button><button data-v="jet">Jet</button><button data-v="col">Collection</button><button data-v="rack">Plate rack</button><button data-v="top">Top</button></div>
-<div id="hud"><div><span>Stopwatch</span><b id="hT">0.00 s</b></div><div><span>Collected</span><b id="hV">0.0 mL</b></div><div><span>Head h</span><b id="hH">0 mm</b></div></div></div>
-<div class="pn"><h2>Last timed reading</h2><div id="last" class="sub">No timed collection yet. Start the stopwatch to collect the jet in the measuring cylinder.</div></div>
+<div id="views"><button data-v="ov">Overview</button><button data-v="tank">Tank &amp; scale</button><button data-v="ori">Orifice plate</button><button data-v="jet">Jet</button><button data-v="board">Needle board</button><button data-v="col">Collection tank</button><button data-v="top">Top</button></div>
+<div id="hud"><div><span>Run time</span><b id="hT">0.00 s</b></div><div><span>Head h</span><b id="hH">0 mm</b></div><div><span>Collected</span><b id="hV">0.00 L</b></div><div><span>Cursor on board</span><b id="hC">–</b></div></div></div>
+<div class="pn"><h2>Measured point</h2><div id="last" class="sub"></div></div>
 </div><div>
 <div class="pn"><h2>Orifice and head</h2>
-<div class="row"><button id="o3">3 mm orifice</button><button id="o6">6 mm orifice</button></div>
-<div class="row"><label class="l"><span>Orifice diameter d (mm)</span><span id="dchip"></span></label><input id="dIn" type="number" min="1" max="12" step="0.1"></div>
+<div class="row"><button data-d="12">12 mm (report)</button></div>
+<div class="row"><label class="l"><span>Orifice diameter d (mm)</span><span id="dchip"></span></label><input id="dIn" type="number" min="4" max="20" step="0.1"></div>
+<div class="row"><button data-c="11.4">dc 11.4 mm</button><button data-c="11.5">dc 11.5 mm</button><button data-c="11.6">dc 11.6 mm</button></div>
+<div class="row"><label class="l"><span>Vena contracta diameter dc (mm)</span><span id="cchip"></span></label><input id="dcIn" type="number" min="2" max="20" step="0.1"></div>
 <div class="row"><label class="l"><span>Water head h above the orifice axis</span><b id="hv"></b></label><input id="hs" type="range" min="0.05" max="0.5" step="0.001"></div>
-<div class="row"><label class="l"><span>Heads quoted in the report (mm)</span><span><button data-h="0.24">240</button> <button data-h="0.28">280</button> <button data-h="0.32">320</button></span></label></div>
-<div class="row"><button id="bstart">Start flow</button><button id="bstop">Stop flow</button><button id="bsup">Supply: open</button><button id="bplug">Orifice: open</button></div>
-<h3>Collection</h3>
-<div class="row"><label class="l"><span>Stopwatch ends</span></label><select id="mode"><option value="time">At a fixed time</option><option value="vol">At a target volume</option><option value="manual">Manual stop</option></select></div>
-<div class="row"><label class="l"><span>Collection time (s)</span></label><input id="stopT" type="number" min="1" max="300" step="0.5"><label class="l"><span>Target volume (mL)</span></label><input id="stopV" type="number" min="10" max="900" step="5"></div>
-<div class="row"><button id="bts">Start stopwatch</button><button id="btp">Stop stopwatch</button><button id="bemp">Empty cylinder</button><button id="brst">Reset</button></div>
-<div class="chk"><label><input type="checkbox" id="chkRec" checked>Record trial when the stopwatch stops</label><label><input type="checkbox" id="chkEmp" checked>Empty cylinder at start</label></div>
-<div class="row"><label class="l"><span>Simulation clock speed</span></label><select id="tsc"><option value="1">1× (real time)</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select></div>
+<div class="row"><button id="bjet">Close orifice</button><button id="bsup">Close supply</button><button id="bpause">Pause</button></div>
+<div class="row"><label class="l"><span>Simulation speed</span></label><select id="tsc"><option value="0.1">0.1× (slow motion)</option><option value="0.25">0.25×</option><option value="1" selected>1× (real time)</option><option value="5">5×</option><option value="20">20×</option></select></div>
+<h3>Stopwatch and collection</h3>
+<div class="row"><button id="sw1">Start</button><button id="sw2">Stop</button><button id="sw3">Reset</button><button id="bemp">Empty collection tank</button></div>
+<h3>Measuring point (movable needle)</h3>
+<div class="row"><label class="l"><span>Horizontal distance x from the vena contracta</span><b id="pxv"></b></label><input id="pxs" type="range" min="10" max="900" step="1"></div>
+<div class="row"><label class="l"><span>Vertical distance y (mm below the axis)</span><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="pman">enter manually</label></label><input id="pyIn" type="number" min="1" max="600" step="1"></div>
+<h3>Needle board</h3>
+<div class="chk"><label><input type="checkbox" id="chkAuto" checked>Needles follow the jet</label></div>
+<div class="row"><button id="bal">Set needles to the jet</button><button id="brec">Record needle readings</button><button id="bser">Record 5-head series</button></div>
 <h3>Experimental data</h3>
-<div class="row"><label class="l"><span>Data set shown in tables and graphs</span></label><select id="dsSel"><option value="orig">Original report readings (locked)</option><option value="work">Editable working copy</option><option value="sess">My recorded trials (from the bench)</option></select></div>
+<div class="row"><label class="l"><span>Data set shown in tables and graphs</span></label><select id="dsSel"><option value="orig">Original report readings (locked)</option><option value="work">Editable working copy</option><option value="sess">My recorded readings (from the bench)</option></select></div>
 <div class="row"><button id="bload">Set bench to selected reading</button></div>
 <div class="chk"><label><input type="checkbox" id="chkLab" checked>Labels</label><label><input type="checkbox" id="chkFlow" checked>Flow indicators</label><label><input type="checkbox" id="chkNdl" checked>Needle board</label></div></div>
 <div class="pn"><h2>Live dashboard</h2><div class="sc"><table class="dash"><tbody id="dash"></tbody></table></div><div id="msg"></div></div>
@@ -36,56 +40,70 @@
 
 <div class="wide"><div class="pn"><h2>Engineering graphs</h2><div class="row" id="tabs"></div><div class="chw"><canvas id="ch"></canvas></div><div class="sc" id="cmpTxt"></div></div></div>
 
-<div class="wide"><div class="pn"><h2>Observations and coefficient of discharge</h2>
+<div class="wide"><div class="two">
+<div class="pn"><h2>Needle board readings (live bench)</h2><div class="sc"><table><thead id="nh"></thead><tbody id="nb"></tbody></table></div><div class="sub" id="nnote"></div></div>
+<div class="pn wr"><h2>Coefficients of the orifice</h2><div class="sc"><table><thead><tr><th>Coefficient</th><th>Definition</th><th>Obtained from</th><th>Bench model</th></tr></thead><tbody id="cof"></tbody></table></div></div>
+</div></div>
+
+<div class="wide"><div class="pn"><h2>Observations and coefficient of velocity</h2>
 <div class="sub" id="dsName"></div>
-<div class="sc"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<div class="sc"><table><thead id="th"></thead><tbody id="tb" class="pick"></tbody></table></div>
 <div class="row" id="tbtools"></div>
 <div id="valid"></div><div class="kv" id="stats"></div></div></div>
 
 <div class="wide"><div class="two">
-<div class="pn"><h2>Orifice summary</h2><div class="sc"><table><thead id="gh"></thead><tbody id="gb"></tbody></table></div></div>
+<div class="pn wr"><h2>Report values</h2><div class="sc"><table><thead><tr><th>Item</th><th>Recorded value</th><th>Status</th></tr></thead><tbody id="rep"></tbody></table></div></div>
 <div class="pn wr"><h2>Editable parameters</h2><div class="sc"><table><tbody id="par"></tbody></table></div><div id="pmsg" style="font-size:12px;color:var(--bad)"></div></div>
 </div></div>
 
-<div class="wide"><div class="pn" id="doc"><h2>Technical explanation</h2>
-<details open><summary>Objective</summary><p>To determine the coefficient of discharge of two small circular orifices, 3 mm and 6 mm in diameter, by measuring the actual discharge of the jet at several heads and comparing it with the theoretical discharge.</p></details>
+<div class="wide"><div class="pn" id="doc"><h2>Technical report</h2>
+<details open><summary>Objective</summary><p>To determine the coefficient of velocity C<sub>v</sub> of a small circular orifice from the trajectory of the horizontal jet that leaves it, and to relate it to the coefficient of contraction C<sub>c</sub> (from the diameter of the jet at the vena contracta) and the coefficient of discharge C<sub>d</sub>. The head over the orifice is held constant, the coordinates of points on the jet are read from needles set against a graduated board, and the actual velocity of the jet is calculated from those coordinates.</p></details>
 <details><summary>Theory and equations</summary>
-<p>For an ideal frictionless liquid, the jet leaves the orifice with the velocity obtained from the energy balance between the free surface and the orifice axis (Torricelli).</p>
+<p>For an ideal liquid without friction, the energy equation between the free surface and the jet gives the theoretical velocity (Torricelli).</p>
 <span class="eq">V_th = √(2 g h)</span>
-<span class="eq">A = π d² / 4          Q_th = A √(2 g h)</span>
-<p>The actual discharge is found by collecting a volume of water in a measuring cylinder over a measured time.</p>
-<span class="eq">Q_act = V / t</span>
-<span class="eq">C_d = Q_act / Q_th = Q_act / [ A √(2 g h) ]</span>
-<p>The coefficient of discharge combines the effect of the jet contraction and of the velocity loss at the orifice: C_d = C_c × C_v, where C_c is the coefficient of contraction (area of the contracted jet divided by the orifice area) and C_v is the coefficient of velocity.</p>
-<p>The relative uncertainty of C_d follows from the uncertainties of the measured quantities.</p>
-<span class="eq">u(C_d)/C_d = √[ (u_V/V)² + (u_t/t)² + (2u_d/d)² + (u_h/2h)² ]</span>
-<p>Because Q_act = C_d · A · √(2g) · √h, a graph of Q_act against √h (or of Q_act against Q_th) is a straight line through the origin whose slope is C_d.</p></details>
-<details><summary>Apparatus</summary><p>Transparent vertical tank with an overflow standpipe and a water supply, a flange that carries interchangeable orifice plates (3 mm and 6 mm), a water-level scale and a head scale connected to a piezometer tube, a board with needles at a pitch of 50 mm for the jet, a collection tank, a measuring cylinder with funnel, a stopwatch, a supporting frame and a laboratory workbench. The head h is measured from the axis of the orifice to the free surface.</p></details>
+<p>The actual velocity is the velocity at the vena contracta, where the streamlines are parallel and the jet is horizontal. Taking the origin at the vena contracta, a fluid particle travels the horizontal distance x and falls the vertical distance y in the same time t.</p>
+<span class="eq">x = V t          y = ½ g t²</span>
+<p>Eliminating t gives the actual velocity and the coefficient of velocity.</p>
+<span class="eq">V_actual = x √( g / 2y )          C_v = V_actual / V_th = x / ( 2 √(h y) )</span>
+<span class="eq">x = 2 C_v √(h y)          y = x² / (4 C_v² h)</span>
+<p>The equation x = 2 C<sub>v</sub> √(hy) shows that, for a constant head, a graph of x against √(hy) is a straight line through the origin with the slope 2C<sub>v</sub>. This is the graph used in the report and in this laboratory. The gravitational acceleration cancels, so C<sub>v</sub> and the shape of the trajectory do not depend on g.</p>
+<p>The relative uncertainty of C<sub>v</sub> follows from the uncertainties of the three measured lengths.</p>
+<span class="eq">u(C_v)/C_v = √[ (u_x/x)² + (u_y/2y)² + (u_h/2h)² ]</span>
+<p>The coefficient of contraction is the area ratio of the contracted jet to the orifice, found from the jet diameter d<sub>c</sub> at the vena contracta and the orifice diameter d.</p>
+<span class="eq">C_c = A_jet / A_orifice = (d_c / d)²</span>
+<span class="eq">C_d = Q_actual / Q_th = C_c × C_v          Q_th = A √(2 g h)</span></details>
+<details><summary>C<sub>v</sub>, C<sub>c</sub> and C<sub>d</sub> are different coefficients</summary>
+<ul><li><b>Coefficient of velocity C<sub>v</sub></b> = actual jet velocity / theoretical velocity. It accounts for the energy loss between the free surface and the contracted section, so it is below 1. It is found from the trajectory coordinates (x, y) and the head h. No diameter is used in its calculation.</li>
+<li><b>Coefficient of contraction C<sub>c</sub></b> = area of the contracted jet / area of the orifice = (d<sub>c</sub>/d)². It is found from the measured jet diameter and is below 1.</li>
+<li><b>Coefficient of discharge C<sub>d</sub></b> = actual discharge / theoretical discharge = C<sub>c</sub> × C<sub>v</sub>. It can also be found directly from a collected volume and time (Experiments 03 and 05). Both ways are shown in the tables.</li></ul></details>
+<details><summary>Physical significance of the vena contracta</summary>
+<p>The fluid approaches the sharp-edged orifice from all sides and its streamlines are still converging when they pass the plane of the orifice. Because streamlines cannot turn instantly, the jet continues to contract for a short distance, about half an orifice diameter downstream, until the streamlines become parallel and the pressure across the jet equals the surrounding atmospheric pressure. The section of smallest area is the vena contracta. The velocity of the jet is taken at this section, and the horizontal distance x of the trajectory is measured from it. The area of the vena contracta is C<sub>c</sub> A, with C<sub>c</sub> about 0.61 to 0.65 for a sharp-edged orifice. In the 3D jet the contraction is drawn from the orifice diameter to the diameter d<sub>c</sub> over half an orifice diameter.</p></details>
+<details><summary>Apparatus</summary><p>Transparent constant-head tank with an overflow standpipe and a water supply, an orifice plate on a flange, a level scale on the tank, a backboard carrying a horizontal scale (distance from the vena contracta) and a vertical scale (drop below the orifice axis), movable needles at a fixed pitch with sliding pointers, a collection tank under the jet, a stopwatch, a supporting frame and a laboratory bench. The head h is measured from the axis of the orifice to the free surface. The report records an orifice diameter of 12 mm.</p></details>
 <details><summary>Experimental procedure</summary><ol>
-<li>Fit the required orifice plate to the flange (the plate is replaced in the 3D model when the diameter is changed).</li>
-<li>Open the water supply and adjust the overflow standpipe so that the water surface is at the required head. Wait until the level is steady.</li>
-<li>Read the head from the head scale. The reading is taken to the axis of the orifice.</li>
-<li>Move the measuring cylinder under the jet and start the stopwatch together. Collect for the chosen time (or volume) and stop the stopwatch.</li>
-<li>Read the collected volume from the cylinder scale and record V, t and h.</li>
-<li>Repeat for at least five heads for each orifice, then calculate Q_act, Q_th and C_d for every reading.</li>
-<li>Calculate the average C_d for each orifice and plot the graphs.</li></ol>
-<p>In this laboratory the stopwatch button moves the funnel and cylinder under the jet and starts timing. The Set bench to selected reading button copies the diameter, head and collection time of a table row to the bench.</p></details>
-<details><summary>Calculation validation</summary><ul>
-<li>The reported discharge in the report is compared with V / t for every trial.</li>
-<li>Area, theoretical velocity, theoretical discharge and C_d are recalculated from d, h, V and t. The recalculated values are shown next to the entered readings and the original report readings are never overwritten.</li>
-<li>The editable working copy starts as a copy of the report readings. Edited cells are outlined, and the original readings stay available in the locked data set.</li>
-<li>Readings that give a C_d above 1 or below 0.3, or non-positive values, are flagged because they cannot occur for a real orifice.</li></ul></details>
+<li>Fit the orifice plate and record its diameter d.</li>
+<li>Open the water supply and set the overflow standpipe to give the required head. Wait until the level is steady.</li>
+<li>Read the head h from the level scale, measured to the axis of the orifice.</li>
+<li>Measure the diameter d<sub>c</sub> of the jet at the vena contracta.</li>
+<li>Move each needle until its point is just above the jet, and read its vertical distance y from the scale. The horizontal distance x of each needle is fixed by its position on the board.</li>
+<li>Record h, x and y (in metres) for every needle. Repeat at lower heads.</li>
+<li>Calculate V<sub>actual</sub>, V<sub>th</sub> and C<sub>v</sub> for each reading and average. Plot x against √(hy) and find C<sub>v</sub> from half of the slope.</li>
+<li>Intercept the jet with the measuring cylinder and the stopwatch to obtain Q<sub>actual</sub>, and compare C<sub>d</sub> = Q<sub>actual</sub>/Q<sub>th</sub> with C<sub>c</sub> C<sub>v</sub>.</li></ol>
+<p>In this laboratory the needles can follow the jet automatically or be set by hand. <i>Record needle readings</i> stores the readings of all needles for the present head together with the stopwatch volume and time (when the stopwatch has been run and stopped), and <i>Record 5-head series</i> stores one reading at the selected horizontal distance for five heads. Heads, distances and drops are entered in metres, diameters in millimetres, volumes in millilitres and times in seconds.</p></details>
+<details><summary>Data validation</summary><ul>
+<li>The report table lists an orifice diameter of 12 mm and vena contracta diameters of 11.4, 11.5 and 11.6 mm with the coefficients 0.902, 0.908 and 0.934. The coefficient calculated from the diameters, (d<sub>c</sub>/d)², is 0.9025, 0.9184 and 0.9344, so readings 1 and 3 agree with the report within rounding and reading 2 differs by 0.010. The reported value is kept unchanged and the difference is shown in the table.</li>
+<li>The head, the trajectory coordinates and the collection readings are not given in the report, so those cells are blank in the original data set. C<sub>v</sub> is calculated only from rows with complete d, h, x and y, and C<sub>d</sub> from V and t only when both are present.</li>
+<li>A contracted jet cannot be larger than the orifice, so a row with d<sub>c</sub> above d is marked.</li>
+<li>A calculated C<sub>v</sub> above 1 or below 0.5 is marked, because the actual velocity of a jet cannot exceed the theoretical velocity.</li></ul></details>
 <details><summary>Data layers used in this laboratory</summary><ol>
-<li><b>Original report readings</b> — the ten readings (five for each orifice) exactly as recorded. They are locked.</li>
-<li><b>Recalculated values</b> — Q_act, Q_th and C_d computed from the readings, with the reported Q compared to V / t.</li>
-<li><b>Live bench data</b> — values from the simulated bench, readings recorded from it, and the editable working copy.</li></ol></details>
+<li><b>Original report readings</b> — the orifice diameter, the three vena contracta diameters and the three reported coefficients, exactly as recorded and locked.</li>
+<li><b>Student-entered data</b> — an editable working copy of the report table. Values are typed into the blank cells.</li>
+<li><b>Simulated bench data</b> — needle and stopwatch readings recorded from the simulated apparatus. They are kept in a separate data set and are never mixed with the report readings.</li></ol></details>
 <details><summary>Assumptions and limitations</summary><ul>
-<li>The report does not state the jet contraction. The contraction shown in the 3D jet is a model illustration based on C_c = C_d / C_v with an assumed C_v, and is not a measured vena contracta diameter.</li>
-<li>The tank cross-sectional area (0.0181 m²) is the value given in the report for Experiment 5. The height of the orifice axis above the tank base, the supply rate, the cylinder resolution and the uncertainty values are assumed and are shown as such in the parameter table.</li>
-<li>The simulated bench uses one constant C_d, which defaults to the mean C_d of the selected orifice in the report. Its small random flow fluctuation (about 0.5 %) and the 5 mL reading resolution make each simulated trial differ slightly from the report trial.</li>
-<li>The jet trajectory follows y = x² / (4 C_v² h). The break-up of the jet into drops and the spray at the collection point are visual effects and are not computed from fluid dynamics.</li>
-<li>The time the jet needs to travel from the orifice to the funnel (about 0.25 s) is not simulated.</li>
-<li>The head slider sets the level of the overflow standpipe. When the supply is closed the level falls as the tank drains through the orifice, and the readings are then not steady.</li></ul></details>
+<li>The bench is a model of the apparatus. Its C<sub>c</sub> is taken from the mean vena contracta diameter of the report (11.5 mm of 12 mm). Its C<sub>v</sub> is 0.97, the value quoted in the report for sharp-edged orifices, because the report gives no measured C<sub>v</sub>. Both are editable and marked as assumed.</li>
+<li>The tank area, the height of the orifice axis, the supply rate and the water properties are assumed values, shown as such in the parameter table. Needle readings are given a small scatter and a 1 mm reading resolution, both editable.</li>
+<li>Needles with a drop y below 10 mm are shown in the needle table but are not recorded or plotted, because a 1 mm reading resolution would then give an error of 10 % or more in C<sub>v</sub>.</li>
+<li>Air resistance on the jet and the break-up of the jet into drops are not modelled.</li>
+<li>The vena contracta is placed half an orifice diameter downstream of the orifice plane, and the trajectory origin is taken there.</li></ul></details>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>

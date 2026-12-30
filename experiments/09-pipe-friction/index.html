@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Experiment 09 — Pipe Friction — Head Loss | Syed Saqib Fluid Mechanics Lab</title>
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="../../assets/css/shell.css">
+</head>
+<body data-exp="09">
+<header><h1>Pipe Friction — Head Loss in a Straight Pipe (Darcy-Weisbach)</h1>
+<div class="sub"><span class="tag">Experiment 09</span><span class="tag">Fluid Mechanics Laboratory</span><span class="tag">h<sub>f</sub> = f ( L / D ) ( v² / 2g )</span><span class="tag">Darcy friction factor f (= 4 × Fanning)</span><span class="tag">laminar f = 64 / Re</span><span class="tag" id="runtag">Run time 0.00 s</span></div></header>
+
+<div class="grid"><div>
+<div id="vw"><canvas id="c3"></canvas>
+<div id="views"><button data-v="ov">Overview</button><button data-v="pipe">Test pipe</button><button data-v="mano">Manometer</button><button data-v="tank">Supply tank</button><button data-v="outlet">Valve and collection</button><button data-v="bench">Bench and pump</button><button data-v="top">Plan view</button></div>
+<div id="hud"><div><span>Flow rate Q</span><b id="hQ"></b></div><div><span>Velocity v</span><b id="hV"></b></div><div><span>Reynolds number</span><b id="hRe"></b></div><div><span>Friction factor f</span><b id="hF"></b></div><div><span>Head loss h<sub>f</sub></span><b id="hH"></b></div></div>
+<div id="hnote">Pipe radius drawn enlarged; lengths are to scale</div></div>
+<div class="pn"><h2>Flow condition</h2><div id="last" class="sub"></div></div>
+</div><div>
+<div class="pn mode"><h2>Flow</h2>
+<div class="row"><button id="bpump" class="on">Pump: running</button><button id="bpause">Pause</button><button id="breset">Reset experiment</button></div>
+<div class="row"><label class="l"><span>Flow rate set by the flow control valve</span><b id="qv"></b></label><input id="qsl" type="range" min="0" max="10" step="0.01"></div>
+<div class="row"><label class="l"><span>Flow rate Q (mL/s)</span></label><input id="iQ" type="number" min="0" max="500" step="0.01"><label class="l"><span>Target Reynolds number</span></label><input id="iRe" type="number" min="0" max="20000" step="10"></div>
+<div class="row"><label class="l"><span>Flow regime to demonstrate (limited by the supply head)</span></label><div class="seg"><button id="bLam">Laminar</button><button id="bTra">Transitional</button><button id="bTur">Turbulent</button></div></div>
+<div class="row"><label class="l"><span>Report runs (V and t of the report; D = 3 mm, L = 0.5 m)</span></label><div class="row" id="trb" style="margin:0"></div></div>
+<div class="sub" id="qnote"></div></div>
+<div class="pn mode"><h2>Test pipe</h2>
+<div class="row"><label class="l"><span>Pipe diameter D (mm)</span></label><input id="iD" type="number" min="2" max="12" step="0.1"><label class="l"><span>Total length of the pipe (m)</span></label><input id="iLp" type="number" min="0.4" max="1" step="0.01"></div>
+<div class="row"><label class="l"><span>Position of tap 1 from the inlet (m)</span></label><input id="ix1" type="number" min="0" max="1" step="0.005"><label class="l"><span>Position of tap 2 from the inlet (m)</span></label><input id="ix2" type="number" min="0" max="1" step="0.005"></div>
+<div class="sub" id="lnote"></div>
+<div class="row"><label class="l"><span>Wall roughness ε (mm)</span></label><input id="ieps" type="number" min="0" max="3" step="0.0005"><label class="l"><span>Friction factor method for turbulent flow</span></label><select id="imeth"><option value="colebrook">Colebrook-White (iterative)</option><option value="haaland">Haaland (explicit)</option></select></div></div>
+<div class="pn mode"><h2>Water</h2>
+<div class="row"><label class="l"><span>Water temperature (thermometer)</span><b id="tv"></b></label><input id="tsl" type="range" min="0" max="60" step="0.5"></div>
+<div class="row"><label class="l"><span>Dynamic viscosity μ (mPa·s)</span></label><input id="imu" type="number" min="0.2" max="5" step="0.001"><button id="bmuT">Use the value for the temperature</button></div>
+<div class="sub" id="wnote"></div></div>
+<div class="pn mode"><h2>Manometer</h2>
+<div class="row"><label class="l"><span>Mean level of the two columns (air valve and hand pump)</span><b id="mv"></b></label><input id="msl" type="range" min="0.1" max="0.4" step="0.005"></div>
+<div class="sub" id="mnote"></div></div>
+<div class="pn mode"><h2>Flow measurement</h2>
+<div class="row"><label class="l"><span>Collection ends</span></label><select id="cmode"><option value="time">After a set time</option><option value="vol">At a set volume</option><option value="manual">When I stop it</option></select></div>
+<div class="row"><label class="l"><span>Time t (s)</span></label><input id="ctime" type="number" min="1" max="300" step="0.5" value="20"><label class="l"><span>Volume (mL)</span></label><input id="cvol" type="number" min="10" max="1000" step="10" value="100"></div>
+<div class="row"><button id="bcol">Start collection</button><button id="bcrec">Record reading</button><button id="bcemp">Empty cylinder</button></div>
+<div class="kv" id="swk"></div></div>
+<div class="pn"><h2>Display</h2>
+<div class="chk"><label><input type="checkbox" id="chkLab" checked>Labels</label><label><input type="checkbox" id="chkVX" checked>Pipe radius enlarged</label><label><input type="checkbox" id="chkFl" checked>Water circulation</label><label><input type="checkbox" id="chkHG" checked>Pressure head line</label></div>
+<div class="row"><label class="l"><span>Data set shown in tables and graphs</span></label><select id="dsSel"><option value="orig">Original report data (locked)</option><option value="work">Student experimental data (editable)</option><option value="sess">Live virtual experiment data</option></select></div>
+<div class="row"><button id="bload">Set bench to selected row</button></div></div>
+<div class="pn"><h2>Live dashboard</h2><div class="sc"><table class="dash"><tbody id="dash"></tbody></table></div><div id="msg"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn"><h2>Graphs</h2><div class="row"><div class="row" id="tabs" style="margin:0"></div><label style="font-size:12px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="chkLog">Logarithmic axes (graphs 1 and 2)</label></div><div class="chw"><canvas id="ch"></canvas></div><div class="sc" id="cmpTxt"></div></div></div>
+
+<div class="wide"><div class="pn"><h2>Observations</h2>
+<div class="sub" id="dsName"></div>
+<h3>Readings and flow measurement</h3>
+<div class="sc"><table><thead id="thA"></thead><tbody id="tbA" class="pick"></tbody></table></div><div class="row" id="toolA"></div>
+<h3>Reynolds number, friction factor and head loss</h3>
+<div class="sc"><table><thead id="thB"></thead><tbody id="tbB" class="pick"></tbody></table></div>
+<div class="kv" id="stats"></div>
+<div id="valid"></div></div></div>
+
+<div class="wide"><div class="two">
+<div class="pn wr"><h2>Parameters</h2><div class="sc"><table><tbody id="par"></tbody></table></div><div id="pmsg" style="font-size:12px;color:var(--bad)"></div></div>
+<div class="pn wr"><h2>Sample calculations (original readings)</h2><div id="samp"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn wr"><h2>Properties of water</h2><div class="sub">Density and dynamic viscosity of liquid water at atmospheric pressure (tabulated values, interpolated between the points).</div><div class="sc"><table><thead id="wth"></thead><tbody id="wtb"></tbody></table></div></div></div>
+
+<div class="wide"><div class="pn" id="doc"><h2>Technical report</h2>
+<details open><summary>Title and objective</summary><p>Experiment 09: to investigate the head loss caused by friction in the flow of water through a straight pipe, to determine the friction factor from the measured head loss, and to compare the measurements with the theoretical friction factor for laminar and turbulent flow.</p></details>
+<details><summary>Apparatus and specifications</summary><ul>
+<li>F1-18 pipe friction apparatus on a hydraulic bench: a water supply tank with an overflow, a straight test pipe with two pressure tappings, a differential manometer (two water columns joined above by a common air space with an air valve and a hand pump), a flow control valve, a measuring cylinder, a stopwatch and a thermometer.</li>
+<li>Specifications of the report: test pipe diameter D = 0.003 m, length between the pressure tappings L = 0.5 m, g = 9.81 m/s².</li>
+<li>The water temperature is not recorded in the report. The reported Reynolds numbers correspond to ν = 1.002×10⁻⁶ m²/s (about 20 °C). The total length of the pipe, the positions of the taps, the roughness, the supply head, the tank and the manometer resolution of the virtual bench are assumed values and are listed in the parameter table.</li></ul></details>
+<details><summary>Theory and governing equations</summary>
+<p><b>Flow rate, area and velocity.</b></p><span class="eq">Q = V / t          A = π D² / 4          v = Q / A</span>
+<p><b>Darcy-Weisbach equation.</b> The head lost by friction over the length L between the taps is</p><span class="eq">h<sub>f</sub> = f ( L / D ) ( v² / 2g )          f = 2 g D h<sub>f</sub> / ( L v² )</span>
+<p><b>Friction factor convention.</b> The factor f used here is the Darcy (Moody) friction factor, which is four times the Fanning friction factor (f = 4 C<sub>f</sub>). The experimental value is calculated from the measured head loss; the theoretical value is calculated from the Reynolds number.</p>
+<p><b>Reynolds number.</b> Re = ρ v D / μ = v D / ν = 4 Q / ( π D ν ). Guideline limits: laminar for Re &lt; 2300, transitional from 2300 to 4000, turbulent above 4000.</p>
+<p><b>Laminar flow.</b> For fully developed laminar flow the friction factor and the head loss follow from the Hagen-Poiseuille law and the loss is proportional to the velocity:</p><span class="eq">f = 64 / Re          h<sub>f</sub> = 32 μ L v / ( ρ g D² )</span>
+<p><b>Turbulent flow.</b> For a pipe of roughness ε the factor depends on Re and on the relative roughness ε / D. Two methods are available on the bench:</p>
+<span class="eq">Colebrook-White: 1/√f = −2 log₁₀ ( ε/(3.7 D) + 2.51 / ( Re √f ) )   (solved by iteration)</span>
+<span class="eq">Haaland: 1/√f = −1.8 log₁₀ [ ( ε/(3.7 D) )<sup>1.11</sup> + 6.9 / Re ]</span>
+<p>Between Re = 2300 and 4000 the flow is unstable and no formula is reliable; the theoretical value is interpolated between 64 / 2300 and the turbulent value at 4000 and is only indicative. For a smooth pipe the head loss is proportional to v<sup>n</sup> with n = 1 for laminar and about 1.75 to 2 for turbulent flow; a plot of ln h<sub>f</sub> against ln v gives n as its slope.</p>
+<p><b>Manometer and pressure along the pipe.</b> The two columns of the manometer are connected to the taps and to a common air space. The difference of the levels is the head loss between the taps, h<sub>f</sub> = h₁ − h₂, and the mean level stays near its initial value because the air is trapped. The pressure head in the pipe falls linearly with the distance, by h<sub>f</sub> / L per metre.</p>
+<p><b>Entrance length.</b> The profile is fully developed after about 0.06 Re D (laminar) or 4.4 Re<sup>1/6</sup> D (turbulent) from the inlet. A tap closer to the inlet than this reads a larger loss than the Darcy-Weisbach equation, which is for fully developed flow.</p></details>
+<details><summary>Experimental procedure</summary><ol>
+<li>Start the pump, fill the supply tank and let the water flow through the test pipe; remove the air from the pipe and from the connecting tubes.</li>
+<li>Adjust the air valve and the hand pump so that the two manometer columns stand at a convenient level in the middle of the scale.</li>
+<li>Open the flow control valve and read the levels h₁ and h₂; the head loss is h₁ − h₂. Take the first reading at a head loss of about 30 mm.</li>
+<li>Collect the water in the measuring cylinder for a timed period and read the volume. Read the temperature of the water.</li>
+<li>Close the valve in steps and repeat for at least eight flow rates.</li>
+<li>Calculate Q, v, Re, the experimental friction factor and the theoretical friction factor; plot ln h<sub>f</sub> against ln v and f against Re.</li></ol></details>
+<details><summary>Results and discussion</summary><div id="disc"></div></details>
+<details><summary>Conclusion</summary><p>The head loss between the taps increases with the flow rate. At the low Reynolds numbers of the report the flow is laminar and the head loss is approximately proportional to the velocity; the theoretical laminar friction factor is 64 / Re. The measured head losses in the report are smaller than the laminar prediction at the lower flow rates, and the friction factors printed in the report are the theoretical values. The friction factors calculated from the measured head losses are given next to them, without changing the readings. Turbulent flow can be examined on the virtual bench by raising the supply head or by increasing the diameter of the pipe.</p></details>
+<details><summary>Precautions and limitations</summary><ul>
+<li>Remove all air from the pipe and from the connecting tubes; air bubbles change the manometer readings.</li>
+<li>Wait until the manometer levels are steady and read them at the bottom of the meniscus at eye level.</li>
+<li>Measure the water temperature, since the viscosity changes by about 2 % per degree.</li>
+<li>Use a measuring time long enough for a volume that can be read to 1 % or better.</li>
+<li>The theoretical friction factor assumes fully developed flow in a uniform pipe; the head loss at a tap close to the inlet is larger. The transitional range is interpolated and is only indicative.</li>
+<li>In the virtual bench the pressure head is assumed to fall linearly along the pipe, the manometer reads exactly the calculated head loss (rounded to the scale resolution), and the pipe radius is drawn enlarged for visibility; the lengths are to scale.</li>
+<li>The supply head limits the flow that can be reached; with D = 3 mm and a head of 1 m the flow stays laminar or transitional.</li></ul></details>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/js/experiments.js"></script>
+<script src="../../assets/js/store.js"></script>
+<script src="js/lab.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<script src="js/config.js"></script>
+<script src="../../assets/js/workspace.js"></script>
+</body></html>

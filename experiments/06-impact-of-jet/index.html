@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Experiment 06 — Impact of Jet on Vanes | Syed Saqib Fluid Mechanics Lab</title>
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="../../assets/css/shell.css">
+</head>
+<body data-exp="06">
+<header><h1>Impact of a Water Jet on Vanes — Reaction Force from Change of Momentum</h1>
+<div class="sub"><span class="tag">Experiment 06</span><span class="tag">Fluid Mechanics Laboratory</span><span class="tag">F = ρ Q ( V<sub>in</sub> − V<sub>out</sub> cos β )</span><span class="tag">F<sub>exp</sub> = m g L<sub>w</sub> / L<sub>j</sub></span><span class="tag" id="runtag">Run time 0.00 s</span></div></header>
+
+<div class="grid"><div>
+<div id="vw"><canvas id="c3"></canvas>
+<div id="views"><button data-v="ov">Overview</button><button data-v="ch">Test chamber</button><button data-v="vane">Vane and jet</button><button data-v="lev">Lever and pan</button><button data-v="col">Volumetric tank</button><button data-v="pump">Pump &amp; sump</button><button data-v="top">Plan view</button></div>
+<div id="hud"><div><span>Flow rate Q</span><b id="hQ"></b></div><div><span>Jet velocity V</span><b id="hV"></b></div><div><span>Force, momentum</span><b id="hF"></b></div><div><span>Force, m g L<sub>w</sub>/L<sub>j</sub></span><b id="hE"></b></div><div><span>Run time</span><b id="hT">0.00 s</b></div></div></div>
+<div class="pn"><h2>Last timed collection</h2><div id="last" class="sub"></div></div>
+</div><div>
+<div class="pn mode"><h2>Water supply and nozzle</h2>
+<div class="row"><button id="cpump">Start pump</button><button id="bpause">Pause</button></div>
+<div class="row"><label class="l"><span>Flow control valve opening</span><b id="cvv"></b></label><input id="cvs" type="range" min="0" max="1" step="0.005"></div>
+<div class="row"><label class="l"><span>Flow rate Q (×10⁻⁵ m³/s)</span></label><input id="qIn" type="number" min="0" max="40" step="0.1"></div>
+<div class="row"><label class="l"><span>Nozzle diameter d (mm)</span><span id="dchip"></span></label><input id="dIn" type="number" min="5" max="12" step="0.1"></div>
+<div class="row"><label class="l"><span>Jet velocity at the nozzle V = Q / A (m/s)</span></label><input id="vIn" type="number" min="0" max="25" step="0.05"></div></div>
+<div class="pn mode"><h2>Vane and balancing mass</h2>
+<div class="seg"><button id="vf">Flat plate</button><button id="vc">Curved vane</button><button id="vd">Deflector</button></div>
+<div class="row"><label class="l"><span>Deflector angle (°)</span></label><input id="angIn" type="number" min="0" max="180" step="1"></div>
+<div class="row"><label class="l"><span>Angle is measured as</span></label><select id="convSel"><option value="rep">Report angle θ: F = ρQV(1 + cos θ)</option><option value="turn">Turning angle β: F = ρQV(1 − cos β)</option></select></div>
+<div class="sub" id="angNote"></div>
+<div class="row"><label class="l"><span>Applied mass on the weight pan</span><b id="mv"></b></label><input id="msl" type="range" min="0" max="3" step="0.005"></div>
+<div class="row"><label class="l"><span>Applied mass m (kg)</span></label><input id="mIn" type="number" min="0" max="5" step="0.005"></div>
+<div class="row"><button id="bbal">Balance the lever</button><button id="bm0">Remove masses</button></div></div>
+<div class="pn mode"><h2>Collection and timing</h2>
+<div class="row"><label class="l"><span>Stopwatch ends</span></label><select id="cmode"><option value="vol">At a collected volume</option><option value="time">At a fixed time</option><option value="manual">Manual stop</option></select></div>
+<div class="row"><label class="l"><span>Collection volume (L)</span></label><input id="cV" type="number" min="0.5" max="10" step="0.5"><label class="l"><span>Collection time (s)</span></label><input id="cT" type="number" min="1" max="300" step="0.5"></div>
+<div class="row"><button id="cstart">Start collection</button><button id="cstop">Stop</button><button id="cdump">Open dump valve</button></div>
+<div class="chk"><label><input type="checkbox" id="cRec" checked>Record the trial when the stopwatch stops</label></div>
+<div class="row"><button id="brec">Record trial</button></div></div>
+<div class="pn"><h2>Data and display</h2>
+<div class="row"><label class="l"><span>Data set shown in tables and graphs</span></label><select id="dsSel"><option value="orig">Original report data (locked)</option><option value="work">Student experimental data (editable)</option><option value="sess">Live virtual experiment data</option></select></div>
+<div class="row"><button id="bload">Set bench to selected row</button></div>
+<div class="row"><label class="l"><span>Simulation speed</span></label><select id="tsc"><option value="1">1× (real time)</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select></div>
+<div class="chk"><label><input type="checkbox" id="chkLab" checked>Labels</label><label><input type="checkbox" id="chkFlow" checked>Flow indicators</label><label><input type="checkbox" id="chkFor" checked>Force arrows</label></div></div>
+<div class="pn"><h2>Live dashboard</h2><div class="sc"><table class="dash"><tbody id="dash"></tbody></table></div><div id="msg"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn"><h2>Graphs</h2><div class="row" id="tabs"></div><div class="chw"><canvas id="ch"></canvas></div><div class="sc" id="cmpTxt"></div></div></div>
+
+<div class="wide"><div class="pn"><h2>Observations</h2>
+<div class="sub" id="dsName"></div>
+<h3>Flow measurement</h3>
+<div class="sc"><table><thead id="thA"></thead><tbody id="tbA" class="pick"></tbody></table></div><div class="row" id="toolA"></div>
+<h3>Force and slope</h3>
+<div class="sc"><table><thead id="thB"></thead><tbody id="tbB" class="pick"></tbody></table></div>
+<div class="kv" id="stats"></div>
+<div id="valid"></div></div></div>
+
+<div class="wide"><div class="two">
+<div class="pn wr"><h2>Apparatus parameters</h2><div class="sc"><table><tbody id="par"></tbody></table></div><div id="pmsg" style="font-size:12px;color:var(--bad)"></div></div>
+<div class="pn wr"><h2>Sample calculations (original readings 1 and 2)</h2><div id="samp"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn" id="doc"><h2>Technical report</h2>
+<details open><summary>Title and objective</summary><p>Experiment 06: to investigate the reaction force produced when a water jet strikes a vane, and to verify that it equals the rate of change of the momentum of the water. The force is measured by balancing the jet force with masses on a weight pan, and it is compared with the force calculated from the momentum equation for a flat plate, a curved (hemispherical) vane and a deflector vane.</p></details>
+<details><summary>Apparatus and specifications</summary><ul>
+<li>Hydraulics bench with sump tank, centrifugal pump, flow control valve and volumetric (collection) tank with a dump valve, as used in the report (F1-10).</li>
+<li>Jet impact apparatus (F1-16): transparent test chamber, a nozzle of diameter d = 8 mm (A = 5.0265×10⁻⁵ m²) directed vertically upwards, interchangeable vanes, a lever with a weight pan, a sliding counterweight and a datum level gauge.</li>
+<li>Stopwatch and set of masses.</li>
+<li>Water density ρ = 1000 kg/m³ and g = 9.81 m/s². The lever arms of the jet and of the weight pan (0.150 m each), the nozzle-to-vane height and the pump capacity are not given in the report; they are assumed, editable, and marked as such in the parameter table.</li></ul></details>
+<details><summary>Theory and governing equations</summary>
+<p>Mass flow rate and nozzle velocity:</p><span class="eq">Q = V / t          ṁ = ρ Q          V = Q / A          A = π d² / 4</span>
+<p>Linear momentum equation for the water crossing the vane (steady flow, force on the water in the direction of the jet):</p><span class="eq">ΣF = ṁ ( V<sub>out</sub> − V<sub>in</sub> )</span>
+<p>The reaction force on the vane is equal and opposite. Let β be the angle through which the vane turns the jet, measured from the original jet direction, and let the water leave the vane with speed V<sub>out</sub>. The component of the force along the jet axis is</p>
+<span class="eq">F = ρ Q ( V<sub>in</sub> − V<sub>out</sub> cos β )</span>
+<ul><li>Flat plate normal to the jet (β = 90°, the water leaves sideways with no axial component): F = ρ Q V.</li><li>Curved vane with ideal reversal (β = 180°, V<sub>out</sub> = V<sub>in</sub>): F = 2 ρ Q V.</li><li>Deflector turning the jet through β: F = ρ Q V ( 1 − cos β ).</li></ul>
+<p><b>Angle convention.</b> The report writes the deflector force as F = ρ Q V ( 1 + cos θ ), with θ = 120°. This θ is the angle between the outgoing jet and the reversed incoming direction, so θ = 180° − β (θ = 90° for a flat plate and θ = 0° for the reversing vane). The report angle of 120° therefore corresponds to a turning angle β = 60° and a force factor of 0.5. A vane that turns the jet through 120° would give a factor of 1.5. The deflector angle in this laboratory can be entered in either convention; the other value is shown next to it. For a vane that is symmetrical about the jet axis the radial components cancel and the net force acts along the axis.</p>
+<span class="eq">V<sub>in</sub> = √( V² − 2 g s )          F = ρ A V² ( 1 + cos θ ) = ρ A V² ( 1 − cos β )   (s = 0, V<sub>out</sub> = V<sub>in</sub>)</span>
+<p>where s is the height of the vane above the nozzle (neglected in the report, s = 0) and the factor k = V<sub>out</sub> / V<sub>in</sub> (k = 1 for an ideal vane; losses give k &lt; 1 and are editable).</p>
+<p><b>Balancing force.</b> At the datum the moment of the jet force about the pivot equals the moment of the weight on the pan:</p><span class="eq">F<sub>jet</sub> L<sub>j</sub> = m g L<sub>w</sub>          F<sub>exp</sub> = m g ( L<sub>w</sub> / L<sub>j</sub> )</span>
+<p>With L<sub>w</sub> = L<sub>j</sub> this reduces to F<sub>exp</sub> = m g. A graph of the force against v² is a straight line with the slope ρ A (1 + cos θ), which is the theoretical slope of the report (0.0251 for θ = 120°).</p></details>
+<details><summary>Experimental procedure</summary><ol>
+<li>Select the vane (flat plate, curved vane or deflector) and check the nozzle diameter.</li>
+<li>Start the pump and open the flow control valve; the water jet strikes the vane and the lever rises above the datum.</li>
+<li>Place masses on the weight pan until the lever returns to the datum on the level gauge (static equilibrium). The <i>Balance the lever</i> button sets the exact mass.</li>
+<li>Close the dump valve and start the collection. The stopwatch stops when the chosen volume (the report uses 0.002 m³) has been collected; read the time t. Record the trial.</li>
+<li>Calculate Q = V / t, V = Q / A, v² and the force. Repeat for other flow rates and vanes by changing the valve opening and the masses.</li></ol></details>
+<details><summary>Original observation tables</summary><p>The report readings are reproduced exactly in the <i>Original report data</i> set (nozzle 8 mm, deflector 120°, V = 0.002 m³, five times, masses, flow rates, velocities, v², forces and slopes). The columns marked <i>calculated</i> are recalculated from the readings and are shown next to the reported values. The reported values are never overwritten.</p></details>
+<details><summary>Student observation tables</summary><p>The <i>Student experimental data</i> set is an editable copy of the report table. Change any reading (d, θ, V, t, m) and Q, v, v² and the forces are recalculated at once; rows can be added or removed. The <i>Live virtual experiment data</i> set holds the trials recorded from the simulated bench. Select a row and press <i>Set bench to selected row</i> to reproduce it on the 3D apparatus.</p></details>
+<details><summary>Results and discussion</summary><div id="disc"></div></details>
+<details><summary>Conclusion</summary><p>The reaction force of a jet on a vane equals the rate of change of momentum of the water, F = ρ Q ( V<sub>in</sub> − V<sub>out</sub> cos β ). For the same flow rate a hemispherical vane gives twice the force of a flat plate, and the force of a deflector increases with the turning angle. The force increases with the square of the velocity, so doubling the flow rate through the same nozzle gives four times the force. The balancing force m g (L<sub>w</sub> / L<sub>j</sub>) obtained on the virtual bench agrees with the momentum equation to within the balance tolerance.</p></details>
+<details><summary>Precautions and limitations</summary><ul>
+<li>Keep the test rig level and align the level gauge with the datum before applying the flow.</li>
+<li>Read the time to the nearest 0.01 s; start and stop the stopwatch together with the collection. An error of 0.2 s in a 10 s collection is 2 %.</li>
+<li>Allow the lever to settle at the datum before reading the mass. The lever has some friction, so a small band of masses gives balance.</li>
+<li>The momentum equation assumes a steady jet that strikes the vane centrally, a uniform velocity and no losses on the vane (k = 1 by default). Real vanes lose some momentum through friction and splashing, so the measured force is slightly lower than the ideal value.</li>
+<li>The lever-arm lengths, the vane height above the nozzle and the pump capacity are assumed values; the model values of the sump, tank and pan are not part of the report.</li>
+<li>The simulated water movement is schematic: spray directions follow the vane angle, but the droplet speeds and the water levels are scaled for visibility. The calculated forces use only the equations above.</li></ul></details>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/js/experiments.js"></script>
+<script src="../../assets/js/store.js"></script>
+<script src="js/lab.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<script src="js/config.js"></script>
+<script src="../../assets/js/workspace.js"></script>
+</body></html>

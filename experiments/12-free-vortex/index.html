@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Experiment 12 — Free Vortex | Syed Saqib Fluid Mechanics Lab</title>
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="../../assets/css/shell.css">
+</head>
+<body data-exp="12">
+<header><h1>Free Vortex — Velocity Distribution and Free-Surface Depression</h1>
+<div class="sub"><span class="tag">Experiment 12</span><span class="tag">Fluid Mechanics Laboratory</span><span class="tag">v = C / r</span><span class="tag">C = v r</span><span class="tag">z = z<sub>p</sub> − C² / 2g r²</span><span class="tag">Pitot: v = √( 2 g h )</span><span class="tag" id="runtag">Run time 0.0 s</span></div></header>
+
+<div class="grid"><div>
+<div id="vw"><canvas id="c3"></canvas>
+<div id="views"><button data-v="ov">Overview</button><button data-v="tank">Tank</button><button data-v="side">Surface, side view</button><button data-v="needles">Needles and Pitot tube</button><button data-v="top">Plan view</button><button data-v="outlet">Outlet</button><button data-v="motor">Motor</button><button data-v="ctrl">Controller</button><button data-v="bench">Bench</button></div>
+<div id="hud"><div><span>Vortex strength C</span><b id="hC"></b></div><div><span>Core radius r<sub>c</sub></span><b id="hRc"></b></div><div><span>Water level H</span><b id="hH"></b></div><div><span>Outflow</span><b id="hQo"></b></div><div><span>Depression at the axis</span><b id="hZ"></b></div></div>
+<div id="leg"></div><div id="hnote"></div></div>
+<div class="pn"><h2>Flow condition</h2><div id="last" class="sub"></div></div>
+</div><div>
+<div class="pn mode"><h2>Water supply and outlet</h2>
+<div class="row"><button id="bPump">Water supply</button><button id="bPause">Pause</button><button id="bReset">Reset experiment</button></div>
+<div class="row"><label class="l"><span>Inlet flow control valve (inflow)</span><b id="qv"></b></label><input id="qSl" type="range" min="0" max="500" step="1"></div>
+<div class="row"><label class="l"><span>Inflow Q<sub>in</sub> (mL/s)</span></label><input id="iQ" type="number" min="0" max="500" step="1"></div>
+<div class="row"><button id="bOut">Outlet valve</button><label class="chk"><span><input type="checkbox" id="chkHold"> Hold the level (constant head)</span></label></div>
+<div class="row"><label class="l"><span>Central outlet diameter (mm)</span></label><input id="iOut" type="number" min="4" max="30" step="0.5"><button id="ob8">8 mm</button><button id="ob16">16 mm</button><button id="ob24">24 mm</button></div>
+<div class="row"><label class="l"><span>Water level at the perforated cylinder (mm)</span></label><input id="iLevel" type="number" min="0" max="220" step="1"><button id="bSteady">Reach the steady level</button></div>
+<div class="row"><label class="l"><span>Simulation speed (time scale of the filling, draining and spin-up)</span></label><select id="selSpd"><option value="1">×1 (real time)</option><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option></select></div></div>
+<div class="pn mode"><h2>Swirl (rotation of the tank)</h2>
+<div class="row"><button id="bRot">Tank rotation</button></div>
+<div class="row"><label class="l"><span>Tank speed</span><b id="rv"></b></label><input id="rpmSl" type="range" min="0" max="60" step="0.5"></div>
+<div class="row"><label class="l"><span>Speed (rev/min)</span></label><input id="iRpm" type="number" min="0" max="60" step="0.1"><label class="l"><span>Vortex strength C (m²/s)</span></label><input id="iC" type="number" min="0" max="0.2" step="0.0005"></div>
+<div class="row"><button id="bC1">C of the Pitot table</button><button id="bC2">C = 0.063 (report)</button></div>
+<div class="sub" id="rnote"></div></div>
+<div class="pn mode"><h2>Pitot tube and stopwatch</h2>
+<div class="row"><label class="l"><span>Radius of the Pitot tube</span><b id="pv"></b></label><input id="pSl" type="range" min="5" max="125" step="0.5"></div>
+<div class="row"><label class="l"><span>Radius (mm)</span></label><input id="iPr" type="number" min="5" max="125" step="0.5"><label class="l"><span>Depth below the surface (mm)</span></label><input id="iPd" type="number" min="2" max="100" step="1"></div>
+<div class="row"><button id="bRecP">Record Pitot reading</button><button id="bRecN">Record needle depths</button></div>
+<div class="row"><button id="bCnt">Start the stopwatch</button><button id="bCntR">Reset</button><button id="bEmpty">Empty collection tank</button></div>
+<div class="kv" id="swk"></div></div>
+<div class="pn mode"><h2>Tank, needles and fluid</h2>
+<div class="row"><label class="l"><span>Tank diameter (mm)</span></label><input id="iDia" type="number" min="240" max="400" step="5"><label class="l"><span>Perforated cylinder diameter (mm)</span></label><input id="iPerf" type="number" min="160" max="380" step="5"></div>
+<div class="row"><label class="l"><span>Gravity g (m/s²)</span></label><input id="iGr" type="number" min="1" max="25" step="0.01"><label class="l"><span>Core radius r<sub>c</sub> (mm, empty = viscous estimate)</span></label><input id="iCore" type="number" min="1" max="40" step="0.5"><button id="bCoreAuto">Estimate</button></div>
+<h3>Needle radii (needle 6 is on the axis)</h3><div id="nrad"></div>
+<div class="row"><label class="l"><span>Water temperature</span><b id="tv"></b></label><input id="tsl" type="range" min="0" max="60" step="0.5"></div>
+<div class="row"><label class="l"><span>Density ρ (kg/m³)</span></label><input id="iRho" type="number" min="500" max="2000" step="0.1"><label class="l"><span>Dynamic viscosity μ (mPa·s)</span></label><input id="iMu" type="number" min="0.1" max="50" step="0.001"><button id="bFluid">Use water at the temperature</button></div>
+<div class="sub" id="tnote"></div></div>
+<div class="pn"><h2>Display</h2>
+<div class="chk"><label><input type="checkbox" id="chkNeedle" checked>Needles and Pitot tube</label><label><input type="checkbox" id="chkRings">Radius rings</label><label><input type="checkbox" id="chkVec">Velocity vectors</label><label><input type="checkbox" id="chkTr" checked>Tracers</label><label><input type="checkbox" id="chkStr">Streamlines</label><label><input type="checkbox" id="chkCnt">Contours</label><label><input type="checkbox" id="chkLab" checked>Labels</label></div>
+<div class="row"><label class="l"><span>Colour of the surface</span></label><select id="selCol"><option value="none">None</option><option value="velocity" selected>Velocity magnitude</option><option value="pressure">Pressure (floor)</option></select><label class="l"><span>Radial drift of tracers and streamlines</span></label><select id="selFlow"><option value="0">Real size</option><option value="1" selected>×5 (for display)</option><option value="2">×20 (for display)</option></select></div>
+<div class="sub">Simplified physics-based flow simulation (a finite-core free vortex with Bernoulli surface), not validated CFD. The radial drift is exaggerated for display; the tangential velocity is not.</div>
+<div class="row"><label class="l"><span>Data set shown in tables and graphs</span></label><select id="dsSel"><option value="orig">Original report data (locked)</option><option value="work">Student experimental data (editable)</option><option value="sess">Live virtual experiment data</option></select></div>
+<div class="row"><button id="bload">Set bench to the selected Pitot point</button></div></div>
+<div class="pn"><h2>Live dashboard</h2><div class="sc wr"><table class="dash"><tbody id="dash"></tbody></table></div><div id="msg"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn"><h2>Graphs</h2><div class="row"><div class="row" id="tabs" style="margin:0"></div></div><div class="chw"><canvas id="ch"></canvas></div><div class="sc" id="cmpTxt"></div></div></div>
+
+<div class="wide"><div class="pn"><h2>Observations</h2>
+<div class="sub" id="dsName"></div>
+<h3>Pitot readings, velocity and vortex strength</h3>
+<div class="sc"><table><thead id="thA"></thead><tbody id="tbA" class="pick"></tbody></table></div><div class="row" id="toolA"></div>
+<h3>Needle depths and the free-vortex profile</h3>
+<div class="sc"><table><thead id="thB"></thead><tbody id="tbB"></tbody></table></div>
+<div class="kv" id="stats"></div>
+<div id="valid"></div></div></div>
+
+<div class="wide"><div class="two">
+<div class="pn wr"><h2>Parameters</h2><div class="sc"><table><tbody id="par"></tbody></table></div><div id="pmsg" style="font-size:12px;color:var(--bad)"></div></div>
+<div class="pn wr"><h2>Sample calculations (original readings)</h2><div id="samp"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn" id="doc"><h2>Technical report</h2>
+<details open><summary>Title and objective</summary><p>Experiment 12: to investigate the physical phenomena of a free vortex, that is, the flow that forms when water drains through a central outlet while the angular momentum of the water is conserved. The tangential velocity is measured with a Pitot tube at several radii to test v = C / r and to find the vortex strength C = v r, and the depression of the free surface is measured with needles and compared with the surface given by Bernoulli’s equation.</p></details>
+<details><summary>Apparatus and specifications</summary><ul>
+<li>A transparent cylindrical tank on a rotating base with a central outlet orifice, a perforated inner cylinder through which the water enters, an inlet flow control valve, an adjustable outlet valve, a variable-speed motor that rotates the tank slowly to give the water an initial swirl, six measuring needles at fixed radii with a graduated scale, a Pitot tube (traverse probe), a stopwatch and a collection tank, on a hydraulic bench (F1-23 free and forced vortex apparatus).</li>
+<li>Specifications of the report: needle radii 0.11, 0.09, 0.07, 0.05, 0.03 and 0 m with the needle depths 0.127, 0.142, 0.158, 0.171 and 0.175 m (none for needle 6); three Pitot points at the diameters 40.5, 25.0 and 22.5 mm with the Pitot heights 3.5, 4.0 and 6.0 mm; reported velocities 0.262, 0.280 and 0.343 m/s; reported k = v r = 0.00531, 0.00350 and 0.00386 m²/s; average vortex strength stated in the conclusion 0.063 m²/s; orifices of 8, 16 and 24 mm named in the procedure.</li>
+<li>The diameters of the tank, the perforated cylinder and the outlet, the height of the needle bar and the properties of the collection tank of the virtual bench are assumed values; they are listed in the parameter table and can be changed.</li></ul></details>
+<details><summary>Theory and governing equations</summary>
+<p><b>Free vortex.</b> The water is not driven; no torque acts on it, so the angular momentum of a particle, m v r, is conserved while it moves inwards. The tangential velocity and the vortex strength are</p><span class="eq">v = C / r          C = v r = constant</span>
+<p>The flow is irrotational (zero circulation around any circuit that does not enclose the axis), so Bernoulli’s equation holds between any two points of the same level, and the radial pressure gradient supplies the centripetal force:</p><span class="eq">∂p/∂r = ρ v² / r = ρ C² / r³          p ( r ) = p ( r<sub>p</sub> ) + ( ρ C² / 2 ) ( 1 / r<sub>p</sub>² − 1 / r² )</span>
+<p><b>Free surface.</b> The free surface is a surface of constant (atmospheric) pressure, so dz/dr = v² / g r. Integration from the level z<sub>p</sub> at the radius r<sub>p</sub> gives</p><span class="eq">z ( r ) = z<sub>p</sub> − ( C² / 2g ) ( 1 / r² − 1 / r<sub>p</sub>² )</span>
+<p>The surface falls by v² / 2g relative to the outer level: it is the depression of Bernoulli’s equation, v² / 2g + z = constant. It is a curve of the type z = a − b / r², steeper near the axis, quite different from the paraboloid of the forced vortex (z = z<sub>0</sub> + ω² r² / 2g).</p>
+<p><b>Pitot tube.</b> The Pitot tube gives the velocity head h = v² / 2g, so v = √( 2 g h ); the vortex strength follows from k = v r with the radius r = d / 2 of the measuring position. If the vortex is ideal, k is the same at every radius.</p>
+<p><b>Finite core.</b> The ideal velocity C / r becomes infinite at the axis. In a real vortex viscosity makes the water near the axis turn almost as a solid body. The virtual bench uses the Lamb–Oseen profile for the numerical visualisation,</p><span class="eq">v ( r ) = ( C / r ) ( 1 − e<sup>− r² / r<sub>c</sub>²</sup> )          dz/dr = v² / g r</span>
+<p>with a core radius r<sub>c</sub> = √( 4 ν t ), where t is the time the water spends in the tank (volume of the tank water divided by the inflow), limited to 4 – 30 mm, or a value set by hand. Outside the core the profile is the ideal C / r; the surface is integrated numerically from the perforated cylinder inwards and its depression at the axis is about 0.69 C² / ( g r<sub>c</sub>² ). If the surface reaches the floor, the central part of the floor is dry and an air core forms down the outlet, which reduces the effective outlet area.</p>
+<p><b>Outflow and level.</b> The outflow through the central orifice is Q<sub>out</sub> = C<sub>d</sub> A √( 2 g H ) (C<sub>d</sub> assumed), the level changes with the difference of the inflow and the outflow, dH/dt = ( Q<sub>in</sub> − Q<sub>out</sub> ) / A<sub>tank</sub>, and it reaches the steady value H = ( Q / C<sub>d</sub> A )² / 2g. The swirl is given by the rotation of the tank: C = ω<sub>tank</sub> r<sub>p</sub>², with r<sub>p</sub> the radius of the perforated cylinder. The Reynolds number of the vortex is Re<sub>Γ</sub> = C / ν.</p></details>
+<details><summary>Flow visualisation</summary><p>The tracers and the streamlines follow the model: the tangential velocity is v ( r ) of the Lamb–Oseen profile and the radial velocity is v<sub>r</sub> = Q / ( 2π r h ) (h = local depth), so the water spirals inwards, turning faster as it approaches the axis; the radial drift of the tracers and the streamlines can be enlarged for display. The colours show the velocity magnitude or the pressure on the floor (ρ g z), the contours are lines of constant value of the displayed field, and the arrows are the tangential velocity at the needle radii. The visualisation is a simplified physics-based simulation; it is not a validated CFD calculation.</p></details>
+<details><summary>Experimental procedure</summary><ol>
+<li>Place the apparatus on the hydraulic bench, connect the supply and the drain and fill the tank to the chosen level.</li>
+<li>Select the outlet orifice (8, 16 or 24 mm). Start the motor to rotate the tank slowly and open the inlet valve gradually until a steady free vortex forms.</li>
+<li>Read the depth of the surface at the six needles from the graduated scale.</li>
+<li>Traverse the Pitot tube to several radii at a fixed depth below the surface, read the Pitot head h, and read the diameter of the measuring position.</li>
+<li>Collect the outflow in the tank for a measured time to find the flow rate.</li>
+<li>Repeat for other orifices and flow rates. Calculate v = √( 2 g h ), k = v r and the average k; plot v against r and against 1 / r, k against r, and the surface profile.</li></ol></details>
+<details><summary>Results and discussion</summary><div id="disc"></div></details>
+<details><summary>Conclusion</summary><p>In a free vortex the tangential velocity decreases with the radius, v = C / r, the surface is depressed towards the axis by v² / 2g, and the pressure falls towards the axis. The Pitot readings of the report give velocities that increase from 0.262 to 0.343 m/s as the radius falls from 20.3 to 11.3 mm, but the products v r (0.0053, 0.0035 and 0.0039 m²/s, mean 0.0042 m²/s) vary by 43 % and cover only a narrow range of radius, so v = C / r with constant C is not confirmed by them; the average of 0.063 m²/s in the report’s conclusion is about 15 times larger than the mean of the tabulated values. The depths of the needles give a surface that flattens near the axis instead of steepening. The report values are kept as printed and compared with the model.</p></details>
+<details><summary>Precautions and limitations</summary><ul>
+<li>Wait until the vortex is steady before reading; the level and the swirl change during the filling and the spin-up.</li>
+<li>Keep the Pitot tube at a fixed depth and pointed into the flow; its finite size distorts the reading where the velocity gradient is large, near the core.</li>
+<li>Do not use the ideal law inside the core (r of the order of r<sub>c</sub>); there v r is smaller than C.</li>
+<li>Read the needle depths and the Pitot manometer at eye level; the resolution (1 mm and 0.5 mm in the virtual bench) limits the result at small depressions.</li>
+<li>In the virtual bench the swirl is set by the speed of the tank, the core model is an approximation, the hydraulics are quasi-steady (the depression of the surface is not subtracted from the water volume) and the tank dimensions are assumed values.</li></ul></details>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/js/experiments.js"></script>
+<script src="../../assets/js/store.js"></script>
+<script src="js/lab.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<script src="js/config.js"></script>
+<script src="../../assets/js/workspace.js"></script>
+</body></html>

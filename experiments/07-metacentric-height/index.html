@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Experiment 07 — Metacentric Height — Floating Body | Syed Saqib Fluid Mechanics Lab</title>
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="../../assets/css/shell.css">
+</head>
+<body data-exp="07">
+<header><h1>Metacentric Height of a Floating Body — Inclining Experiment</h1>
+<div class="sub"><span class="tag">Experiment 07</span><span class="tag">Fluid Mechanics Laboratory</span><span class="tag">GM<sub>exp</sub> = P x / ( W tan θ )</span><span class="tag">GM = BM − BG = I/V − ( y − d<sub>i</sub>/2 )</span><span class="tag" id="runtag">Run time 0.00 s</span></div></header>
+
+<div class="grid"><div>
+<div id="vw"><canvas id="c3"></canvas>
+<div id="views"><button data-v="ov">Overview</button><button data-v="body">Floating body</button><button data-v="sec">Cross-section</button><button data-v="ped">Pendulum scale</button><button data-v="tank">Tank</button><button data-v="bench">Bench &amp; filling</button><button data-v="top">Plan view</button></div>
+<div id="hud"><div><span>Weight shift x</span><b id="hX"></b></div><div><span>Heel angle θ</span><b id="hA"></b></div><div><span>GM theoretical</span><b id="hG"></b></div><div><span>GM from the reading</span><b id="hE"></b></div><div><span>Condition</span><b id="hS"></b></div></div></div>
+<div class="pn"><h2>Equilibrium condition</h2><div id="last" class="sub"></div></div>
+</div><div>
+<div class="pn mode"><h2>Sliding weight</h2>
+<div class="row"><label class="l"><span>Shift of the weight from its initial position</span><b id="xv"></b></label><input id="xsl" type="range" min="-0.1" max="0.1" step="0.001"></div>
+<div class="row"><label class="l"><span>Shift x (m)</span></label><input id="xIn" type="number" min="-0.15" max="0.15" step="0.001"></div>
+<div class="row"><label class="l"><span>Report trials</span></label><div class="row" id="trb" style="margin:0"></div></div>
+<div class="row"><button id="bctr">Return the weight to the centreline</button><button id="brec">Record reading</button></div>
+<div class="row"><label class="l"><span>Movable mass P (kg)</span></label><input id="iP" type="number" min="0.05" max="1" step="0.001"><label class="l"><span>Initial weight position (m from the centreline)</span></label><input id="ix0" type="number" min="-0.1" max="0.1" step="0.001"></div></div>
+<div class="pn mode"><h2>Floating body</h2>
+<div class="row"><label class="l"><span>Length L (m)</span></label><input id="iL" type="number" min="0.15" max="0.6" step="0.005"><label class="l"><span>Breadth b (m)</span></label><input id="ib" type="number" min="0.08" max="0.4" step="0.005"></div>
+<div class="row"><label class="l"><span>Height H (m)</span></label><input id="iH" type="number" min="0.04" max="0.2" step="0.005"><label class="l"><span>Mass of the body W (kg)</span></label><input id="im" type="number" min="0.3" max="6" step="0.01"></div>
+<div class="row"><label class="l"><span>Displaced volume V (L) = W / ρ</span></label><input id="iV" type="number" min="0.3" max="6" step="0.01"><label class="l"><span>Height of the centre of gravity y above the keel (m)</span></label><input id="iy" type="number" min="0.02" max="0.3" step="0.001"></div>
+<div class="row"><button id="bimp">Use the G height implied by the readings</button></div>
+<div class="sub" id="ynote"></div></div>
+<div class="pn mode"><h2>Water, model and display</h2>
+<div class="row"><label class="l"><span>Water depth in the tank</span><b id="wv"></b></label><input id="wsl" type="range" min="0.12" max="0.4" step="0.005"></div>
+<div class="row"><label class="l"><span>Water density ρ (kg/m³)</span></label><input id="irho" type="number" min="990" max="1030" step="1"><label class="l"><span>Heel model</span></label><select id="mdl"><option value="exact">Exact waterline geometry</option><option value="small">Small angle: tan θ = P x / (W GM)</option></select></div>
+<div class="chk"><label><input type="checkbox" id="chkLab" checked>Labels</label><label><input type="checkbox" id="chkMk" checked>G, B, M markers</label><label><input type="checkbox" id="chkFor" checked>Forces</label><label><input type="checkbox" id="chkWl" checked>Waterline</label></div>
+<div class="row"><button id="bpause">Pause</button></div></div>
+<div class="pn"><h2>Data</h2>
+<div class="row"><label class="l"><span>Data set shown in tables and graphs</span></label><select id="dsSel"><option value="orig">Original report data (locked)</option><option value="work">Student experimental data (editable)</option><option value="sess">Live virtual experiment data</option></select></div>
+<div class="row"><button id="bload">Set bench to selected row</button></div></div>
+<div class="pn"><h2>Live dashboard</h2><div class="sc"><table class="dash"><tbody id="dash"></tbody></table></div><div id="msg"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn"><h2>Graphs</h2><div class="row" id="tabs"></div><div class="chw"><canvas id="ch"></canvas></div><div class="sc" id="cmpTxt"></div></div></div>
+
+<div class="wide"><div class="pn"><h2>Observations</h2>
+<div class="sub" id="dsName"></div>
+<h3>Inclining readings</h3>
+<div class="sc"><table><thead id="thA"></thead><tbody id="tbA" class="pick"></tbody></table></div><div class="row" id="toolA"></div>
+<h3>Theoretical metacentric height</h3>
+<div class="sc"><table><thead id="thB"></thead><tbody id="tbB" class="pick"></tbody></table></div>
+<div class="kv" id="stats"></div>
+<div id="valid"></div></div></div>
+
+<div class="wide"><div class="two">
+<div class="pn wr"><h2>Parameters</h2><div class="sc"><table><tbody id="par"></tbody></table></div><div id="pmsg" style="font-size:12px;color:var(--bad)"></div></div>
+<div class="pn wr"><h2>Sample calculations (original readings)</h2><div id="samp"></div></div>
+</div></div>
+
+<div class="wide"><div class="pn" id="doc"><h2>Technical report</h2>
+<details open><summary>Title and objective</summary><p>Experiment 07: to locate the metacentre of a floating rectangular body and to determine its metacentric height GM, first experimentally by an inclining test (a known mass is moved across the deck and the heel angle is read from a plumb line) and then theoretically from the geometry of the body. The two values are compared and the stability of the body is assessed.</p></details>
+<details><summary>Apparatus and specifications</summary><ul>
+<li>Hydraulic bench with a water tank and the metacentric height apparatus of the report: a rectangular pontoon (L = 0.35 m, b = 0.20 m), a vertical mast carrying an adjustable reference weight that sets the height of the centre of gravity, a transverse guide rod with a sliding weight and a ruler, and a plumb line (pendulum) swinging over a graduated angular scale.</li>
+<li>Values of the report: movable mass P = 0.306 kg, mass of the floating body W = 1.71 kg, height of the centre of gravity y = 0.115 m above the keel, immersed depth d<sub>i</sub> = 0.024 m, initial distance d = 0.075 m, theoretical GM = 0.0358 m.</li>
+<li>Water density ρ = 1000 kg/m³ and g = 9.81 m/s². The body height H, the mast height, the radius of gyration (used only for the speed of the rolling motion), the reading uncertainties and the tank size are not given in the report. They are assumed, editable, and marked as such in the parameter table.</li></ul></details>
+<details><summary>Theory and governing equations</summary>
+<p><b>Flotation.</b> The body floats when the buoyancy equals its weight; the displaced volume and the immersed depth (draft) follow from the mass:</p>
+<span class="eq">F<sub>B</sub> = ρ g V = W g          V = W / ρ          d<sub>i</sub> = V / ( L b )</span>
+<p><b>Metacentre.</b> When the body heels through a small angle θ the centre of buoyancy moves from B to B₁. The vertical through B₁ meets the centre line at the metacentre M. The body is stable when M lies above the centre of gravity G.</p>
+<span class="eq">BM = I / V          I = L b³ / 12          BG = y − d<sub>i</sub> / 2          GM = BM − BG = b² / ( 12 d<sub>i</sub> ) − ( y − d<sub>i</sub> / 2 )</span>
+<ul><li>GM &gt; 0 (M above G): stable equilibrium, the body returns to the upright position.</li><li>GM = 0 (M at G): neutral equilibrium, the body stays where it is moved.</li><li>GM &lt; 0 (M below G): unstable equilibrium, the body heels away from the upright position to an angle of loll or capsizes.</li></ul>
+<p><b>Inclining test.</b> The mass P is moved through a distance x across the deck. The centre of gravity of the whole body moves sideways by P x / W, and at equilibrium the heeling moment equals the righting moment:</p>
+<span class="eq">P g x cos θ = W g GZ          GZ = GM sin θ  (small angles)          GM = P x / ( W tan θ )</span>
+<p>P and W are masses, and g cancels from the ratio; the forces are P g = 3.00 N and W g = 16.78 N for the values of the report. In the report the expression is written with the symbols P and W; it reproduces the five reported values only as P x / (W tan θ), with P the shifted mass and W the mass of the floating body. For larger angles the exact waterline geometry gives GZ = sin θ ( GM + ½ BM tan² θ ) for a body with vertical sides, which is the relation used by the exact heel model of the laboratory until the corner of the keel leaves the water or the deck edge enters it.</p>
+<p><b>Uncertainty.</b> A reading error dθ of the plumb line and dx of the weight position give</p><span class="eq">dGM / GM = √( (dx / x)² + ( dθ / ( sin θ cos θ ) )² )</span>
+<p>so a small heel angle gives a large uncertainty in GM.</p></details>
+<details><summary>Experimental procedure</summary><ol>
+<li>Float the body in still water and set the height of the centre of gravity with the reference weight on the mast. Check that the sliding weight is on the centreline and that the plumb line reads 0°.</li>
+<li>Move the sliding weight to the first distance x along the guide rod, using the ruler.</li>
+<li>Wait until the body has stopped rolling and read the heel angle θ from the plumb line on the angular scale.</li>
+<li>Record x and θ. Repeat for larger shifts (the report uses 0.015, 0.030, 0.045, 0.060 and 0.075 m).</li>
+<li>Calculate GM = P x / ( W tan θ ) for each reading and the mean. Calculate the theoretical GM from the dimensions of the body and compare.</li></ol></details>
+<details><summary>Original observation tables</summary><p>The five readings of the report, with the constants L, b, d, W, P, y, d<sub>i</sub> and the theoretical GM, are reproduced exactly in the <i>Original report data</i> set. The columns marked <i>calculated</i> are recomputed from the same readings and are shown next to the reported values. The reported values are not changed and the theoretical and experimental results are not forced to agree.</p></details>
+<details><summary>Student observation tables</summary><p>The <i>Student experimental data</i> set is an editable copy of the report tables (x, θ, P, W, b, d<sub>i</sub>, y). The <i>Live virtual experiment data</i> set holds the readings recorded from the simulated apparatus. Select a row and press <i>Set bench to selected row</i> to reproduce it on the 3D model.</p></details>
+<details><summary>Results and discussion</summary><div id="disc"></div></details>
+<details><summary>Possible causes of the difference between theoretical and experimental GM</summary><ul>
+<li><b>Pendulum (heel angle) reading error.</b> At small angles the relative error is large: a reading error of 0.5° at 1.5° changes GM by about a third. Parallax of the plumb line and the finite thickness of the scale marks add to this.</li>
+<li><b>Weight position error.</b> The distance x is read on a ruler to about 1 mm; it matters most for the smallest shifts. Friction of the sliding weight on the rod and the height of the weight above the deck do not enter the small-angle formula but affect the moment at larger angles.</li>
+<li><b>Mass assumptions.</b> The formula needs the mass W of the whole floating body, including the sliding and reference weights, and the shifted mass P. A wrong W (for example the mass of the hull alone) or a wrong P changes GM in direct proportion.</li>
+<li><b>Height of the centre of gravity.</b> The theoretical GM depends directly on y. An error of 10 mm in y changes GM by 10 mm, which is a third of the theoretical value of the report. The value of y that would make the theory agree with the mean experimental GM is shown in the observation table.</li>
+<li><b>Water displacement and draft.</b> The immersed depth d<sub>i</sub> enters BM as 1/d<sub>i</sub>. The report value 0.024 m and the draft 0.0244 m from W = 1.71 kg give theoretical values of 0.0359 m and 0.0337 m. Ripples, meniscus and the finite tank also change the readings.</li>
+<li><b>Large angles.</b> The relation GM = P x / (W tan θ) assumes small angles; at 11° the shift of B is already affected by the shape of the hull.</li></ul></details>
+<details><summary>Conclusion</summary><p>The metacentric height is found from the inclining test as GM = P x / ( W tan θ ) and from the geometry as GM = BM − BG. For the body of the report the theoretical value is about 0.036 m and the experimental readings give about 0.07 to 0.10 m; the two are reported separately and are not adjusted. In both cases GM is positive, so the body is in stable equilibrium. A wider body has a larger BM and a higher centre of gravity a smaller GM; these effects are shown by the graphs and can be tested on the virtual apparatus.</p></details>
+<details><summary>Precautions and limitations</summary><ul>
+<li>Keep the water still and let the body come to rest before reading the angle.</li>
+<li>Read the plumb line at eye level to avoid parallax, and read the ruler at the centre of the sliding weight.</li>
+<li>Use small heel angles; a shift that heels the body until the deck edge enters the water, or the keel edge leaves it, invalidates the small-angle formula.</li>
+<li>The simulated body is a rectangular box with the centre of gravity fixed at the height y entered. The mast and weights are drawn for reference and are not modelled separately.</li>
+<li>The rolling motion in the simulation (period and damping) uses assumed values and has no effect on the equilibrium angle or on GM.</li>
+<li>The model with the data of the report gives a lower stability than the readings of the report; it is not adjusted to agree with them.</li></ul></details>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../assets/js/experiments.js"></script>
+<script src="../../assets/js/store.js"></script>
+<script src="js/lab.js"></script>
+<script src="../../assets/js/shell.js"></script>
+<script src="js/config.js"></script>
+<script src="../../assets/js/workspace.js"></script>
+</body></html>
